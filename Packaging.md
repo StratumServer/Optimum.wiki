@@ -1,10 +1,10 @@
 # Packaging
 
-The optimized DLLs are platform-agnostic .NET IL, so one build produces packages for every OS. Each packaging script downloads the official Vintage Story client for the target platform, overlays the optimized DLLs and shaders, and rebrands the launcher.
+Packaging runs locally on your machine as part of the build. Optimum distributes no packages; the per-platform build scripts call these packaging scripts to assemble a ready-to-run client from the official client you downloaded. The optimized DLLs are platform-agnostic .NET IL, so one build can package for every OS. Each packaging script downloads the official Vintage Story client for the target platform, overlays the optimized DLLs and shaders, and rebrands the launcher.
 
-## Targets
+## Local Build Outputs
 
-| Archive | Platform | Format |
+| Output | Platform | Format |
 |---|---|---|
 | `Optimum-v0.1.0-win-x64.zip` | Windows x64 | Portable zip |
 | `Optimum-v0.1.0-linux-x64.tar.gz` | Linux x64 | tar.gz |
@@ -72,7 +72,7 @@ Vintage Story ships a native ARM client only for macOS (`osx-arm64`). Linux and 
 
 ## What the Overlay Contains
 
-Each package includes the full vanilla client plus these replacements:
+Each locally built package includes your downloaded vanilla client plus these replacements:
 
 - `Vintagestory.dll` (patched main client)
 - `VintagestoryLib.dll` (patched engine)

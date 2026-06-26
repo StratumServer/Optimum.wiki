@@ -16,17 +16,17 @@ Optimum does not give gameplay advantages. It renders the same world the same wa
 
 Yes. Optimum reads the same data folder format as vanilla. Point it at your existing data path with `--dataPath` or let it use its own. You can switch between Optimum and vanilla on the same world without migration.
 
-## Why is the download so large?
+## Do I download a prebuilt client?
 
-Each release archive contains the full game client (~590-610 MB). Optimum replaces engine DLLs and shaders inside a complete client install. There is no "patch-only" download because the game requires all assets present.
+No. Optimum is distributed as source. You download the source, run the build script for your platform, and the build downloads the official client (~590-610 MB) on your machine and produces a ready-to-run folder. Optimum itself ships no game files, so the source download is small.
 
 ## Does Optimum work on ARM Linux / ARM Windows?
 
-The packages are x64-only for Linux and Windows because Vintage Story has no official ARM client for those platforms. On ARM hardware, the x64 binary runs via emulation (box64 on Linux, Windows-on-ARM). macOS Apple Silicon uses the native `osx-arm64` client.
+The build targets x64 on Linux and Windows because Vintage Story has no official ARM client for those platforms. On ARM hardware, the x64 build runs via emulation (box64 on Linux, Windows-on-ARM). macOS Apple Silicon uses the native `osx-arm64` client.
 
-## The macOS DMG gives a Gatekeeper warning.
+## The macOS build gives a Gatekeeper warning.
 
-Expected. The DMGs built on Linux are unsigned. Right-click the app, select Open, confirm the dialog. This happens once. For a signed build, compile on macOS with an Apple Developer certificate.
+Expected. A build produced without an Apple Developer certificate is unsigned. Right-click the app, select Open, confirm the dialog. This happens once. To sign it, build on macOS with an Apple Developer certificate.
 
 ## How do I go back to vanilla?
 

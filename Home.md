@@ -12,4 +12,5 @@ Players connect to any server without any server-side component. Worlds, account
 - [[Building from Source]]
 - [[Packaging]]
 - [[Compatibility]]
+- [[Legal]]
 - [[FAQ]]

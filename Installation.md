@@ -1,31 +1,50 @@
 # Installation
 
-## Download
+Optimum ships as source. You download the source, run the build script for your platform, and the build produces a ready-to-run client on your machine. The build downloads the official Vintage Story client from Anego on your machine and applies the Optimum patches on top, so nothing copyrighted is redistributed.
 
-Grab the release archive for your platform from the [Releases](https://github.com/Zaldaryon/Optimum/releases) page:
+## Requirements
 
-- `Optimum-v0.1.0-win-x64.zip` for Windows
-- `Optimum-v0.1.0-linux-x64.tar.gz` for Linux
-- `Optimum-v0.1.0-mac-arm64.dmg` for macOS Apple Silicon
-- `Optimum-v0.1.0-mac-x64.dmg` for macOS Intel
+- .NET 10 SDK
+- git, curl, python3, perl
+- bash (Linux and macOS have it; on Windows use the PowerShell script below)
+
+## Download the Source
+
+Grab the source archive for the latest release from the [Releases](https://github.com/Zaldaryon/Optimum/releases) page (the `Source code (zip)` or `Source code (tar.gz)` link), then extract it. You can also clone the repository directly:
+
+```bash
+git clone https://github.com/Zaldaryon/Optimum.git
+cd Optimum
+```
 
 ## Windows
 
-1. Extract the zip to any folder (e.g. `C:\Games\Optimum\`).
-2. Run `Optimum.exe`.
-3. The game launches with your existing account and data. No migration needed.
+1. Open the extracted folder.
+2. Run the build script:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File build-windows.ps1
+   ```
+3. The script bootstraps, builds, and packages `Optimum-v0.1.0-win-x64/`. Run `Optimum.exe` from that folder.
 
 ## Linux
 
-1. Extract the tar.gz: `tar xzf Optimum-v0.1.0-linux-x64.tar.gz`
-2. Run `./Optimum` or `./run.sh` from inside the extracted folder.
-3. The .desktop file registers Optimum in your application menu if you run `install.sh`.
+1. Open a terminal in the extracted folder.
+2. Run the build script:
+   ```bash
+   ./build-linux.sh
+   ```
+3. The script produces `Optimum-v0.1.0-linux-x64/`. Run `./Optimum` from inside it.
 
 ## macOS
 
-1. Open the .dmg file.
-2. Drag `Optimum.app` into your Applications folder.
-3. On first launch, macOS Gatekeeper will warn that the app is from an unidentified developer. Right-click the app, select Open, then confirm. This happens once.
+1. Open a terminal in the extracted folder.
+2. Run the build script:
+   ```bash
+   ./build-macos.sh
+   ```
+3. The script produces `Optimum.app`. Drag it into your Applications folder.
+
+The first build downloads the official client (~570-610 MB) and takes a few minutes. The client launches with your existing account and data, no migration needed.
 
 ## Data Path
 
@@ -34,3 +53,5 @@ Optimum reads from `~/.config/OptimumVintagestoryData` by default (Linux), `%App
 ## This is Not a Mod
 
 Do not place Optimum files in your Mods folder. Optimum is a standalone client that replaces the engine DLLs. It runs as its own application.
+
+For the full build process and Makefile targets, see [[Building from Source]].
