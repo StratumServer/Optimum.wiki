@@ -6,7 +6,7 @@ Optimum ships as source. You download the source, run the build script for your 
 
 - .NET 10 SDK
 - git, curl, python3, perl
-- bash (Linux and macOS have it; on Windows use the PowerShell script below)
+- bash (Linux and macOS have it; on Windows use the PowerShell script or installer below)
 
 ## Download the Source
 
@@ -17,14 +17,28 @@ git clone https://github.com/Zaldaryon/Optimum.git
 cd Optimum
 ```
 
-## Windows
+## Windows (GUI Installer)
+
+The v0.1.1 release includes a GUI installer that handles the full pipeline for you: prerequisite checks, download, decompile, patch, build, package, and install with registry entry and optional Start Menu shortcut.
+
+1. Download `Optimum-Installer-v0.1.1.exe` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.1.1).
+2. Run the installer. It requests admin for the build process.
+3. Follow the license agreement, click Install, and wait for the build to complete.
+4. Launch Optimum from the desktop shortcut or Start Menu.
+
+If your antivirus flags the .exe (false positive from ps2exe), download `install-windows.ps1` instead and run:
+```powershell
+powershell -ExecutionPolicy Bypass -File install-windows.ps1
+```
+
+## Windows (Manual)
 
 1. Open the extracted folder.
 2. Run the build script:
    ```powershell
    powershell -ExecutionPolicy Bypass -File build-windows.ps1
    ```
-3. The script bootstraps, builds, and packages `Optimum-v0.1.0-win-x64/`. Run `Optimum.exe` from that folder.
+3. The script bootstraps, builds, and packages `Optimum-v0.1.1-win-x64/`. Run `Optimum.exe` from that folder.
 
 ## Linux
 
@@ -33,7 +47,7 @@ cd Optimum
    ```bash
    ./build-linux.sh
    ```
-3. The script produces `Optimum-v0.1.0-linux-x64/`. Run `./Optimum` from inside it.
+3. The script produces `Optimum-v0.1.1-linux-x64/`. Run `./Optimum` from inside it.
 
 ## macOS
 
