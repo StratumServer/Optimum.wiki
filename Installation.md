@@ -21,7 +21,7 @@ cd Optimum
 
 The v0.1.1 release includes a GUI installer that handles the full pipeline for you: prerequisite checks, download, decompile, patch, build, package, and install with registry entry and optional Start Menu shortcut.
 
-1. Download `Optimum-Installer-v0.1.1.zip` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.1.1).
+1. Download `Source code (zip)` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.1.1).
 2. Extract the zip.
 3. Double-click `install-windows.cmd` to launch the installer.
 4. Follow the license agreement, click Install, and wait for the build to complete.
