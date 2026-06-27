@@ -21,15 +21,11 @@ cd Optimum
 
 The v0.1.1 release includes a GUI installer that handles the full pipeline for you: prerequisite checks, download, decompile, patch, build, package, and install with registry entry and optional Start Menu shortcut.
 
-1. Download `Optimum-Installer-v0.1.1.exe` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.1.1).
-2. Run the installer. It requests admin for the build process.
-3. Follow the license agreement, click Install, and wait for the build to complete.
-4. Launch Optimum from the desktop shortcut or Start Menu.
-
-If your antivirus flags the .exe (false positive from ps2exe), download `install-windows.ps1` instead and run:
-```powershell
-powershell -ExecutionPolicy Bypass -File install-windows.ps1
-```
+1. Download `Optimum-Installer-v0.1.1.zip` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.1.1).
+2. Extract the zip.
+3. Double-click `install-windows.cmd` to launch the installer.
+4. Follow the license agreement, click Install, and wait for the build to complete.
+5. Launch Optimum from the desktop shortcut or Start Menu.
 
 ## Windows (Manual)
 
