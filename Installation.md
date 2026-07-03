@@ -19,22 +19,22 @@ cd Optimum
 
 ## Windows (GUI Installer)
 
-The v0.1.1 release includes a GUI installer that handles the full pipeline for you: prerequisite checks, download, decompile, patch, build, package, and install with registry entry and optional Start Menu shortcut.
+The release includes a GUI installer that handles the full pipeline: prerequisite checks, decompile, patch, build, package, and install with registry entry and optional desktop/Start Menu shortcuts.
 
-1. Download `Source code (zip)` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.1.1).
+1. Download `Source code (zip)` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.1.2).
 2. Extract the zip.
 3. Double-click `install-windows.cmd` to launch the installer.
-4. Follow the license agreement, click Install, and wait for the build to complete.
+4. Accept the license agreement, click Install, and wait for the build to complete.
 5. Launch Optimum from the desktop shortcut or Start Menu.
 
 ## Windows (Manual)
 
-1. Open the extracted folder.
+1. Open the extracted folder in PowerShell.
 2. Run the build script:
    ```powershell
    powershell -ExecutionPolicy Bypass -File build-windows.ps1
    ```
-3. The script bootstraps, builds, and packages `Optimum-v0.1.1-win-x64/`. Run `Optimum.exe` from that folder.
+3. The script bootstraps, builds, and packages `Optimum-v0.1.2-win-x64/`. Run `Optimum.exe` from that folder.
 
 ## Linux
 
@@ -43,7 +43,7 @@ The v0.1.1 release includes a GUI installer that handles the full pipeline for y
    ```bash
    ./build-linux.sh
    ```
-3. The script produces `Optimum-v0.1.1-linux-x64/`. Run `./Optimum` from inside it.
+3. The script produces `Optimum-v0.1.2-linux-x64/`. Run `./Optimum` from inside it.
 
 ## macOS
 
@@ -58,10 +58,10 @@ The first build downloads the official client (~570-610 MB) and takes a few minu
 
 ## Data Path
 
-Optimum reads from `~/.config/OptimumVintagestoryData` by default (Linux), `%AppData%/OptimumVintagestoryData` (Windows), or `~/Library/Application Support/OptimumVintagestoryData` (macOS). To share your existing vanilla worlds, point Optimum at your vanilla data path with the `--dataPath` launch argument.
+Optimum uses your standard Vintage Story data path by default. Your existing worlds, servers, and settings carry over with zero migration. To use a separate data path, launch with `--dataPath "/path/to/data"`.
 
 ## This is Not a Mod
 
-Do not place Optimum files in your Mods folder. Optimum is a standalone client that replaces the engine DLLs. It runs as its own application.
+Do not place Optimum files in your Mods folder. Optimum is a standalone client that replaces the engine DLLs. It runs as its own application alongside (or instead of) the vanilla client.
 
 For the full build process and Makefile targets, see [[Building from Source]].
