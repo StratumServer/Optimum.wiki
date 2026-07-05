@@ -17,6 +17,7 @@ Mods that may conflict:
 - Mods using Harmony to patch the same methods Optimum modifies at source level. The compiled DLL already contains the optimization, so a Harmony patch targeting the same code path may hit unexpected IL.
 - Mods that hook into entity rendering internals (custom renderers, shader injection).
 - Mods that replace the frame-limiting or game-loop logic.
+- OptiTime overlaps with Optimum. Disable OptiTime when you run Optimum; you do not need to remove it from the Mods folder.
 
 If a mod causes problems, disable it and test. Most issues are detectable at startup (crash or log error on shader compile / method resolution).
 

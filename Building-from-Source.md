@@ -13,7 +13,7 @@
 git clone https://github.com/Zaldaryon/Optimum.git
 cd Optimum
 make build    # downloads ~570MB client, decompiles, clones forks, patches, compiles
-make test     # runs 81 unit tests
+make test     # runs 224 unit tests
 make run      # deploys DLLs + shaders to .vanilla/ and launches the client
 ```
 

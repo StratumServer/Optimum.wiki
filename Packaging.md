@@ -6,10 +6,10 @@ Packaging runs locally on your machine as part of the build. Optimum distributes
 
 | Output | Platform | Format |
 |---|---|---|
-| `Optimum-v0.1.2-win-x64.zip` | Windows x64 | Portable zip |
-| `Optimum-v0.1.2-linux-x64.tar.gz` | Linux x64 | tar.gz |
-| `Optimum-v0.1.2-mac-arm64.dmg` | macOS Apple Silicon | DMG (drag-to-Applications) |
-| `Optimum-v0.1.2-mac-x64.dmg` | macOS Intel | DMG (drag-to-Applications) |
+| `Optimum-v0.2.1-win-x64.zip` | Windows x64 | Portable zip |
+| `Optimum-v0.2.1-linux-x64.tar.gz` | Linux x64 | tar.gz |
+| `Optimum-v0.2.1-mac-arm64.dmg` | macOS Apple Silicon | DMG (drag-to-Applications) |
+| `Optimum-v0.2.1-mac-x64.dmg` | macOS Intel | DMG (drag-to-Applications) |
 
 ## Commands
 
@@ -75,7 +75,7 @@ Vintage Story ships a native ARM client only for macOS (`osx-arm64`). Linux and 
 Each locally built package includes your downloaded vanilla client plus these replacements:
 
 - `Vintagestory.dll` (patched client entry with Server GC and Optimum branding)
-- `VintagestoryLib.dll` (Cecil-patched engine: 8 method transplants, 36 injected members)
+- `VintagestoryLib.dll` (Cecil-patched engine: 34 method transplants, 60 injected members)
 - `VintagestoryAPI.dll` (patched API with OptimumConfig and version tag)
 - `VSEssentials.dll`, `VSSurvivalMod.dll`, `VSCreativeMod.dll` (patched game mods)
 - `cairo-sharp.dll` (Cairo fork)
