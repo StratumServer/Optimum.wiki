@@ -47,3 +47,15 @@ Known bug in 0.2.1: the `chunkculling` thread died on every world load with `Fie
 ## The game crashed at startup with a shader error (e.g. `blur.vsh ... unexpected $end`).
 
 A partially extracted or corrupted game download poisoned the build cache. Since 0.2.2 the installer detects truncated files, discards the bad extraction, and asks you to re-run. On older versions, delete the `.vanilla` folder next to the installer (or the Optimum install) and reinstall.
+
+## The installer picks the wrong Vintage Story version (I have multiple installs).
+
+Fixed in 0.2.3. The installer now scans all registry entries and common filesystem paths, then picks the install matching the required version. If you have 1.21.x and 1.22.3 side by side, it selects 1.22.3 automatically. If auto-detection still fails (non-standard install path), use the Browse button or pass `-VsPath "C:\path\to\your\1.22.3"` on the command line.
+
+## Build fails with "OptimumConfig does not exist" / "OptimumDiagnostics does not exist".
+
+The `GameVersion.cs.patch` failed to apply, which blocked the sources overlay step. This happened to users who downloaded the 0.2.2 zip from ModDB before the hotfix landed. Re-download from the [GitHub release page](https://github.com/Zaldaryon/Optimum/releases/tag/v0.2.3) or `git clone` the repo. The 0.2.3 release has the corrected patch.
+
+## Temperature shows "Â°C" instead of "°C".
+
+Fixed in 0.2.2 (hotfix) and included in 0.2.3. The lang file merge step read UTF-8 files through the system codepage on Windows PowerShell 5.1, corrupting non-ASCII characters. The scripts now use explicit UTF-8 encoding on every file read/write.

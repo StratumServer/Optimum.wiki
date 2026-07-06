@@ -21,7 +21,7 @@ cd Optimum
 
 The release includes a GUI installer that handles the full pipeline: prerequisite checks, decompile, patch, build, package, and install with registry entry and optional desktop/Start Menu shortcuts.
 
-1. Download `Source code (zip)` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.2.2).
+1. Download `Source code (zip)` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.2.3).
 2. Extract the zip.
 3. Double-click `install-windows.cmd` to launch the installer.
 4. Accept the license agreement, click Install, and wait for the build to complete.
@@ -34,7 +34,7 @@ The release includes a GUI installer that handles the full pipeline: prerequisit
    ```powershell
    powershell -ExecutionPolicy Bypass -File build-windows.ps1
    ```
-3. The script bootstraps, builds, and packages `Optimum-v0.2.2-win-x64/`. Run `Optimum.exe` from that folder.
+3. The script bootstraps, builds, and packages `Optimum-v0.2.3-win-x64/`. Run `Optimum.exe` from that folder.
 
 ## Linux
 
@@ -43,7 +43,7 @@ The release includes a GUI installer that handles the full pipeline: prerequisit
    ```bash
    ./build-linux.sh
    ```
-3. The script produces `Optimum-v0.2.2-linux-x64/`. Run `./Optimum` from inside it.
+3. The script produces `Optimum-v0.2.3-linux-x64/`. Run `./Optimum` from inside it.
 
 ## macOS
 

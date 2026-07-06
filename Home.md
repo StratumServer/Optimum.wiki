@@ -6,7 +6,7 @@ Players connect to any server without any server-side component. Worlds, account
 
 ## Current Release
 
-Optimum v0.2.1 targets Vintage Story 1.22.3.
+Optimum v0.2.3 targets Vintage Story 1.22.3.
 
 - Windows installer accepts `innounp` exit codes when extraction produced `Vintagestory.exe`.
 - Release packages ship the Cecil-patched engine DLL, including the Eco Machina chunk tesselation compatibility fix.

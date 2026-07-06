@@ -6,10 +6,10 @@ Packaging runs locally on your machine as part of the build. Optimum distributes
 
 | Output | Platform | Format |
 |---|---|---|
-| `Optimum-v0.2.2-win-x64.zip` | Windows x64 | Portable zip |
-| `Optimum-v0.2.2-linux-x64.tar.gz` | Linux x64 | tar.gz |
-| `Optimum-v0.2.2-mac-arm64.dmg` | macOS Apple Silicon | DMG (drag-to-Applications) |
-| `Optimum-v0.2.2-mac-x64.dmg` | macOS Intel | DMG (drag-to-Applications) |
+| `Optimum-v0.2.3-win-x64.zip` | Windows x64 | Portable zip |
+| `Optimum-v0.2.3-linux-x64.tar.gz` | Linux x64 | tar.gz |
+| `Optimum-v0.2.3-mac-arm64.dmg` | macOS Apple Silicon | DMG (drag-to-Applications) |
+| `Optimum-v0.2.3-mac-x64.dmg` | macOS Intel | DMG (drag-to-Applications) |
 
 ## Commands
 
