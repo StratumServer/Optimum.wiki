@@ -39,3 +39,11 @@ It depends on your hardware, view distance, and scene complexity. Frame pacing i
 ## Can I contribute?
 
 The source is GPL-3.0 with the Commons Clause. Pull requests are welcome. Read [[Building from Source]] to set up the dev environment.
+
+## I got a "Client Thread Crash" on world load with 0.2.1.
+
+Known bug in 0.2.1: the `chunkculling` thread died on every world load with `Field not found: 'ClientWorldMap.chunksLock'`. Fixed in 0.2.2. Reinstall from the 0.2.2 release; the broken DLL lives in your install folder, so updating requires a rebuild.
+
+## The game crashed at startup with a shader error (e.g. `blur.vsh ... unexpected $end`).
+
+A partially extracted or corrupted game download poisoned the build cache. Since 0.2.2 the installer detects truncated files, discards the bad extraction, and asks you to re-run. On older versions, delete the `.vanilla` folder next to the installer (or the Optimum install) and reinstall.

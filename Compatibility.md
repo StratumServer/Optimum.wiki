@@ -19,7 +19,7 @@ Mods that may conflict:
 - Mods that replace the frame-limiting or game-loop logic.
 - OptiTime overlaps with Optimum. Disable OptiTime when you run Optimum; you do not need to remove it from the Mods folder.
 
-If a mod causes problems, disable it and test. Most issues are detectable at startup (crash or log error on shader compile / method resolution).
+If a mod causes problems, disable it and test. Most issues are detectable at startup (crash or log error on shader compile / method resolution). Since 0.2.2, a mod that throws while the creative inventory search index builds no longer crashes the whole client: the affected item falls back to name-only search and the mod is named in the client log.
 
 ## Worlds and Saves
 
