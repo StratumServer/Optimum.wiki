@@ -59,3 +59,10 @@ The `GameVersion.cs.patch` failed to apply, which blocked the sources overlay st
 ## Temperature shows "Â°C" instead of "°C".
 
 Fixed in 0.2.2 (hotfix) and included in 0.2.3. The lang file merge step read UTF-8 files through the system codepage on Windows PowerShell 5.1, corrupting non-ASCII characters. The scripts now use explicit UTF-8 encoding on every file read/write.
+## The game crashes at startup with "blur.vsh ... unexpected $end" even after reinstalling.
+
+The .vanilla cache from a previous install holds a truncated shader that survives reinstalls. Since 0.2.3, the installer validates shader content (not just file size) and discards a corrupt cache automatically. If you hit this on an older version, delete the `.vanilla` folder next to the Optimum source and re-run the installer.
+
+## The handbook crashes or loads blank with many mods (NullReferenceException in GetHeldItemInfo).
+
+Fixed in 0.2.3. A mod's Harmony patch throwing inside GetHeldItemInfo no longer kills the handbook loading thread. The affected item is skipped and the mod named in the client log.
