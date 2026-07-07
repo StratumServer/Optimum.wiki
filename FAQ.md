@@ -66,3 +66,15 @@ The .vanilla cache from a previous install holds a truncated shader that survive
 ## The handbook crashes or loads blank with many mods (NullReferenceException in GetHeldItemInfo).
 
 Fixed in 0.2.3. A mod's Harmony patch throwing inside GetHeldItemInfo no longer kills the handbook loading thread. The affected item is skipped and the mod named in the client log.
+
+## The game crashes when I open Settings (ArgumentException: duplicate key "optimum").
+
+Fixed in 0.2.4. The IL hook that injects the Optimum tab button fired at two sites in the same composition pass, adding the toggle button twice to the same GuiComposer dictionary. The hook now checks whether it already inserted the call before injecting again.
+
+## The Linux installer says .NET 10 SDK is missing, but I installed it.
+
+Fixed in 0.2.4. Previous versions only checked the system PATH. If you installed via `dotnet-install.sh --install-dir ~/.dotnet` without exporting PATH, the installer missed it. It now probes `~/.dotnet`, `/usr/share/dotnet`, `/usr/lib/dotnet`, and `/snap/dotnet-sdk/current` in addition to PATH.
+
+## Build from source fails with JSON encoding errors on Arch Linux (Makefile path).
+
+Fixed in 0.2.4. The `make deploy` lang merge used Python `open()` without an encoding argument. Under a C or POSIX locale (no UTF-8 default), the merge failed or corrupted non-ASCII characters. The Makefile now passes `encoding='utf-8-sig'` on reads and `encoding='utf-8'` on writes, matching the packaging scripts.

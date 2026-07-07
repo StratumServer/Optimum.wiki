@@ -6,12 +6,13 @@ Players connect to any server without any server-side component. Worlds, account
 
 ## Current Release
 
-Optimum v0.2.3 targets Vintage Story 1.22.3.
+Optimum v0.2.4 targets Vintage Story 1.22.3.
 
-- Windows installer accepts `innounp` exit codes when extraction produced `Vintagestory.exe`.
-- Release packages ship the Cecil-patched engine DLL, including the Eco Machina chunk tesselation compatibility fix.
-- Waypoint icon rendering reloads stale SVG assets and avoids crashes after texture asset unloads.
-- OptiTime needs disabling when it conflicts. Removing it from the Mods folder works.
+- Settings menu crash fixed (duplicate key from the IL-injected tab button firing twice in one composition pass).
+- Shader validation gate blocks packaging and deployment if any overlay shader is truncated or missing `void main`.
+- Linux installer detects .NET 10 SDK at five known locations instead of only checking PATH.
+- Makefile lang merge handles UTF-8 BOM and locale-independent encoding on every platform.
+- Chiseled block LOD routing ships via Cecil transplant (83x vertex reduction beyond configurable distance).
 
 ## Pages
 
