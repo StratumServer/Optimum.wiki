@@ -94,3 +94,7 @@ Fixed in 0.2.4. The `make deploy` lang merge used Python `open()` without an enc
 ## The 0.2.5 installer failed with `ClientLinux.cs: No such file or directory` on Windows.
 
 Fixed in 0.2.6. The 0.2.5 datapath.cfg feature patched `ClientLinux.cs`, a file that only exists when you decompile the Linux client. The Windows client names its entry class `ClientWindows`, so the patch found no target and the installer aborted. The logic now lives in `ClientProgram.Main` inside VintagestoryLib, which every platform shares. Update to 0.2.6, or on 0.2.5 rename `patches/Vintagestory/ClientLinux.cs.patch` to `ClientLinux.cs.patch.disabled` and re-run the installer (this workaround disables the custom data folder feature).
+
+## All 50 patches fail on Windows (0 applied, 50 failed).
+
+Your git has `core.autocrlf=true` (the Windows default), which converts all checkouts to CRLF. The patches use LF, so every line differs. Fixed in 0.2.7: the bootstrap normalizes line endings in fork checkouts before applying patches. On older versions, run `git config --global core.autocrlf false`, delete the build folder (`C:\opt-bld\Optimum-*`), and re-run the installer.

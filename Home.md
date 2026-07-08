@@ -6,7 +6,7 @@ Players connect to any server without any server-side component. Worlds, account
 
 ## Current Release
 
-Optimum v0.2.6 targets Vintage Story 1.22.3.
+Optimum v0.2.7 targets Vintage Story 1.22.3.
 
 - Settings menu crash fixed (duplicate key from the IL-injected tab button firing twice in one composition pass).
 - Shader validation gate blocks packaging and deployment if any overlay shader is truncated or missing `void main`.
