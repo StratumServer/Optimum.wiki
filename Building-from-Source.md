@@ -44,8 +44,8 @@ The bootstrap script downloads the official Windows installer, extracts it with 
 
 `make deploy` runs the Cecil IL patcher and copies the results into `.vanilla/`:
 
-- `VintagestoryLib-patched.dll` (vanilla assembly + 35 transplanted method bodies via Mono.Cecil)
-- `Vintagestory.dll` (recompiled client entry with Server GC and datapath.cfg reading)
+- `VintagestoryLib-patched.dll` (vanilla assembly + 43 transplanted method bodies via Mono.Cecil, including the datapath.cfg reading in `ClientProgram.Main`)
+- `Vintagestory.dll` (recompiled client entry with Server GC)
 - `VintagestoryAPI.dll` (patched API with OptimumConfig and version tag)
 - `VSEssentials.dll`, `VSSurvivalMod.dll`, `VSCreativeMod.dll` (patched game mods)
 - `cairo-sharp.dll` (Cairo fork)

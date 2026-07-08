@@ -1,6 +1,6 @@
 # Features
 
-Every optimization in Optimum v0.2.4. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+Every optimization in Optimum v0.2.6. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
 
 ## Frame Timing
 
@@ -23,8 +23,6 @@ Every optimization in Optimum v0.2.4. Each one produces identical gameplay to va
 **Entity Render Distance Pre-Cull.** Before computing the model matrix, shader uniforms, and UBO joint copy for an entity, Optimum checks squared distance against view distance. Entities beyond range skip the render call entirely. At 200 loaded entities, this saves 6-15 microseconds per frame in the opaque render pass.
 
 **Name-Tag Frustum Reuse.** Vanilla runs a frustum visibility check per HUD element per entity (name tag, health bar, debug info). Optimum reuses the `entity.IsRendered` flag set during the render pass instead of recomputing SphereInFrustum per entity per frame.
-
-**SSAO Bilateral Blur Tap Reduction.** The SSAO blur shader runs 2-6 fullscreen passes per frame (depending on quality setting). Vanilla uses 11 taps per pixel per pass. Optimum drops the outer 4 taps (indices 0, 1, 9, 10) which contribute less than 4% of the gaussian weight. The remaining 7 taps are renormalized to sum to 1.0. This saves 8 texture reads per pass (4 depth + 4 color). On SSAO Quality 2 (6 passes/frame), that is 48 fewer texture reads per pixel per frame.
 
 **Water Foam Grid Reduction.** Foam edge detection on water and lava surfaces uses a depth comparison grid. Vanilla samples a 5x5 area (25 depth reads per water fragment). Optimum shrinks this to 3x3 (9 reads). The foam edge is slightly sharper but visually indistinguishable in motion. In scenes with significant water coverage (ocean biomes, rivers), this saves millions of texture reads per frame.
 
@@ -52,14 +50,16 @@ Every optimization in Optimum v0.2.4. Each one produces identical gameplay to va
 
 **Mat4f.Multiply Inlining.** Thirteen hot 4x4 matrix methods (Multiply, Translate, Scale, Rotate, etc.) carry `[MethodImpl(AggressiveInlining)]`. These methods run 50,000+ times per frame during entity rendering and mesh transforms. The inlining hint eliminates call/ret overhead and enables the JIT to fold the multiplication into the caller.
 
-**Lock Contention Reduction.** Eleven client-side locks converted from `object` + `Monitor.Enter` to `System.Threading.Lock` (.NET 9+). This type avoids sync-block inflation and uses a single interlocked CAS on the uncontended path. Two boolean flag locks converted to `Volatile.Read`/`Write` (zero-cost on x64). Measured 0.16% reduction in `Monitor.Enter_Slowpath` under 50-entity load.
-
 ## Shader Optimizations
 
 Optimum ships modified GLSL shaders in `assets/game/shaders/`. These replace the vanilla shaders at deploy time. They produce identical visual output to vanilla (or output within rounding error) and have no runtime toggle.
 
-- `bilateralblur.fsh` + `bilateralblur.vsh`: 7-tap bilateral blur (vanilla: 11 taps)
+- `godrays.fsh`: sample count capped by quality level
+- `chunkshadowmap.fsh`: alpha discard threshold raised from 0.02 to 0.15
+- `cloudvolumetric.fsh`: march steps capped at 100 (vanilla: 200)
 - `chunkliquid.fsh`: 3x3 foam grid (vanilla: 5x5)
+
+Version 0.2.4 shipped SSAO and bloom blur shaders (`bilateralblur`, `blur`) that darkened the scene. Version 0.2.5 removed them.
 
 ## Bugfixes
 

@@ -90,3 +90,7 @@ Fixed in 0.2.4. Previous versions only checked the system PATH. If you installed
 ## Build from source fails with JSON encoding errors on Arch Linux (Makefile path).
 
 Fixed in 0.2.4. The `make deploy` lang merge used Python `open()` without an encoding argument. Under a C or POSIX locale (no UTF-8 default), the merge failed or corrupted non-ASCII characters. The Makefile now passes `encoding='utf-8-sig'` on reads and `encoding='utf-8'` on writes, matching the packaging scripts.
+
+## The 0.2.5 installer failed with `ClientLinux.cs: No such file or directory` on Windows.
+
+Fixed in 0.2.6. The 0.2.5 datapath.cfg feature patched `ClientLinux.cs`, a file that only exists when you decompile the Linux client. The Windows client names its entry class `ClientWindows`, so the patch found no target and the installer aborted. The logic now lives in `ClientProgram.Main` inside VintagestoryLib, which every platform shares. Update to 0.2.6, or on 0.2.5 rename `patches/Vintagestory/ClientLinux.cs.patch` to `ClientLinux.cs.patch.disabled` and re-run the installer (this workaround disables the custom data folder feature).
