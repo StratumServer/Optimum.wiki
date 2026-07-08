@@ -38,9 +38,12 @@ These run unconditionally because they produce identical output to vanilla with 
 - Entity render distance pre-cull
 - Lock contention reduction (System.Threading.Lock)
 - Server GC with DATAS
-- Bilateral blur 7-tap shader
-- Water foam 3x3 shader
+- Shader optimizations (godrays cap, shadow alpha threshold, cloud march reduction, rain hash)
+
+## Diagnostics
+
+Run `.optimum status` in the chat to see the current value of every toggle, plus per-optimization hit/skip counters. Run `.optimum reset` to zero all counters.
 
 ## Persistence
 
-Settings persist to `ModConfig/optimum.json` in your data path. Each toggle and slider writes immediately on change. Removing Optimum and reverting to vanilla ignores this file.
+Settings persist to `ModConfig/optimum.json` in your data path. Each toggle and slider writes on change. Removing Optimum and reverting to vanilla ignores this file (vanilla does not read `Optimum*` keys).

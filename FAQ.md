@@ -10,15 +10,23 @@ No. Optimum works with any server running the matching Vintage Story version.
 
 ## Will I get banned for using Optimum?
 
-Optimum does not give gameplay advantages. It renders the same world the same way, just faster. Server admins cannot detect it because it does not modify network behavior. That said, check your server's rules if you are unsure. Some servers have blanket "no modified clients" policies.
+Optimum does not give gameplay advantages. It renders the same world the same way, faster. Server admins cannot detect it because it does not modify network behavior. Check your server's rules if you are unsure; some servers have blanket "no modified clients" policies.
 
 ## Can I use my existing worlds?
 
-Yes. Optimum reads the same data folder format as vanilla. Point it at your existing data path with `--dataPath` or let it use its own. You can switch between Optimum and vanilla on the same world without migration.
+Yes. Optimum reads the same data folder format as vanilla. Point it at your existing data path or let it use the default. You can switch between Optimum and vanilla on the same world without migration.
+
+## How do I use a separate data folder?
+
+Three options:
+
+1. Check "Use a separate data folder" in the Windows or Linux installer. The installer writes a `datapath.cfg` file that the launcher reads on startup.
+2. Create a file called `datapath.cfg` in the Optimum install folder containing one line: the absolute path to your data folder.
+3. Launch with `--dataPath "/path/to/data"` on the command line (takes priority over everything else).
 
 ## Do I download a prebuilt client?
 
-No. Optimum is distributed as source. You download the source, run the build script for your platform, and the build downloads the official client (~590-610 MB) on your machine and produces a ready-to-run folder. Optimum itself ships no game files, so the source download is small.
+No. Optimum ships as source. You download the source, run the build script, and the build downloads the official client (~570 MB) on your machine. Optimum itself ships no game files, so the source download is small.
 
 ## Does Optimum work on ARM Linux / ARM Windows?
 
@@ -26,15 +34,19 @@ The build targets x64 on Linux and Windows because Vintage Story has no official
 
 ## The macOS build gives a Gatekeeper warning.
 
-Expected. A build produced without an Apple Developer certificate is unsigned. Right-click the app, select Open, confirm the dialog. This happens once. To sign it, build on macOS with an Apple Developer certificate.
+Expected. Builds produced without an Apple Developer certificate are unsigned. Right-click the app, select Open, confirm the dialog. This happens once.
 
 ## How do I go back to vanilla?
 
-Run your original Vintage Story client. Your worlds and account are untouched. Optimum writes settings under `Optimum*` keys in `clientsettings.json`; vanilla ignores them.
+Run your original Vintage Story client. Your worlds and account stay untouched. Optimum writes settings under `Optimum*` keys in `clientsettings.json`; vanilla ignores them. The `ModConfig/optimum.json` file is also ignored by vanilla.
 
 ## How much FPS improvement should I expect?
 
-It depends on your hardware, view distance, and scene complexity. Frame pacing improvements are noticeable on any hardware (stutter reduction). GPU-bound players in water-heavy biomes or with SSAO enabled see the most shader-side gains. CPU-bound players with high entity counts benefit from the distance gates.
+Depends on your hardware, view distance, and scene complexity. Frame pacing improvements reduce stutter on any hardware. CPU-bound players with high entity counts benefit from the distance gates. GPU-bound players benefit from the shader pass reductions. The `.optimum status` command shows per-optimization hit/skip counters so you can see what helps in your specific scenario.
+
+## The installer does not detect Git / .NET / PowerShell even though I installed it.
+
+The installer probes all known locations (Program Files, Scoop, Chocolatey, registry PATH, custom drives). If it still fails, click the "Browse" button next to the failed prerequisite and point it at the folder containing the binary. You may also need to close and reopen the installer after installing a prerequisite (the session PATH updates on restart).
 
 ## Can I contribute?
 
