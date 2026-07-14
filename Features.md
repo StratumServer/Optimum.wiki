@@ -1,6 +1,6 @@
 # Features
 
-Every optimization in Optimum v0.2.7. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+Every optimization in Optimum v0.2.8. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
 
 ## Frame Timing
 
@@ -21,6 +21,10 @@ Every optimization in Optimum v0.2.7. Each one produces identical gameplay to va
 **Chiseled Block LOD.** Chiseled blocks carry full vertex meshes (up to 15,000 vertices per block for complex sculptures). Optimum uses the engine's native lodLevel system to render distant chiseled blocks as simplified geometry. Near blocks render at full detail. Far blocks drop to a solid cube. 83x vertex reduction for distant chiseled chunks in builds with heavy microblock use. Togglable in settings.
 
 **Entity Render Distance Pre-Cull.** Before computing the model matrix, shader uniforms, and UBO joint copy for an entity, Optimum checks squared distance against view distance. Entities beyond range skip the render call entirely. At 200 loaded entities, this saves 6-15 microseconds per frame in the opaque render pass.
+
+**Entity Light Batch.** Vanilla resolves chunk light levels per entity, per frame, acquiring a lock and allocating each time. Optimum collects sample coordinates from all visible entity renderers after each frame, groups them by chunk, and resolves them in a single batched pass under one lock acquisition per chunk segment. Zero per-frame allocation. 42-67% CPU reduction for the light lookup path at 32-512 entities.
+
+**Shader State Cache.** Vanilla uploads `viewMatrix` and `waterWaveCounter` to the GPU and resolves the Animation UBO for every entity, every frame. Optimum uploads once per render pass and exposes the cached state through client API. Each renderer reads the cache when shader and pass match. 83% reduction in uniform upload and UBO lookup cost at 32+ entities.
 
 **Name-Tag Frustum Reuse.** Vanilla runs a frustum visibility check per HUD element per entity (name tag, health bar, debug info). Optimum reuses the `entity.IsRendered` flag set during the render pass instead of recomputing SphereInFrustum per entity per frame.
 
@@ -68,3 +72,11 @@ Version 0.2.4 shipped SSAO and bloom blur shaders (`bilateralblur`, `blur`) that
 **#8874: Prospecting Dialog Mouse Capture.** The prospecting results dialog registers mouse click handlers but does not deregister them when closed. After closing the dialog, clicks get consumed by the invisible handler. Optimum skips disabled composers in the GuiDialog bounds check.
 
 **#8901: Health Tooltip Decimal.** The health tooltip formats max health as an integer, hiding the decimal. When max health is not a whole number (e.g. 14.5 from armor), the tooltip rounds down. Optimum shows the decimal.
+
+**Background FPS Focus Debounce.** The background FPS limiter fired during world load when the window flickered focus state. Optimum adds a 300ms debounce before clamping to the background cap, preventing false triggers during loading screens and rapid alt-tab sequences.
+
+**Frame Pacing Timer Resolution.** The spin-loop tail used unconditional busy-spin on all hardware. On machines with 5 or fewer cores, this starved other threads. Optimum gates the spin tail behind `Environment.ProcessorCount > 5` and calls `timeBeginPeriod(1)` on Windows for 1ms sleep resolution.
+
+**VS Roofing LOD Fix.** Roof blocks from VS Roofing 1.6.3 use `BlockEntityMicroBlock` but set `canChisel = false`. The chisel LOD gate checked `canChisel` with a default of true, replacing roof meshes with cubes. Optimum reads the attribute and skips LOD substitution when false.
+
+**Linux Font Rendering.** Optimum recompiled `cairo-sharp.dll` from source, producing different codegen than Anego's build. Glyph shapes (the "pointy g" report) differed on Linux. Optimum now ships vanilla's pristine `cairo-sharp.dll` and `.pdb` without modification.

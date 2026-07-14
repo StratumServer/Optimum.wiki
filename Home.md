@@ -6,13 +6,16 @@ Players connect to any server without any server-side component. Worlds, account
 
 ## Current Release
 
-Optimum v0.2.7 targets Vintage Story 1.22.3.
+Optimum v0.2.8 targets Vintage Story 1.22.3.
 
-- Settings menu crash fixed (duplicate key from the IL-injected tab button firing twice in one composition pass).
-- Shader validation gate blocks packaging and deployment if any overlay shader is truncated or missing `void main`.
-- Linux installer detects .NET 10 SDK at five known locations instead of only checking PATH.
-- Makefile lang merge handles UTF-8 BOM and locale-independent encoding on every platform.
-- Chiseled block LOD routing ships via Cecil transplant (83x vertex reduction beyond configurable distance).
+- Entity light batching: chunk light lookups for visible entities resolve in one batched pass (42-67% CPU reduction, zero allocation).
+- Shader state cache: uniform uploads and UBO resolution happen once per render pass instead of per entity (83% reduction at 32+ entities).
+- VS Roofing 1.6.3 compatibility: roof blocks no longer get replaced with solid cubes by the chisel LOD gate.
+- Thunderlord animation preserved: `GearRenderer` entities skip the animated block LOD system.
+- Background FPS focus debounce: 300ms hysteresis prevents false triggers during world load.
+- Frame pacing timer resolution: `timeBeginPeriod(1)` on Windows, core-count gate for the spin tail.
+- Linux font fix: vanilla's pristine `cairo-sharp.dll` ships without recompilation.
+- Greedy mesh UI: settings tab shows merge width/height sliders when enabled.
 
 ## Pages
 
