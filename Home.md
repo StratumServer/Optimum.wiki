@@ -6,7 +6,7 @@ Players connect to any server without any server-side component. Worlds, account
 
 ## Current Release
 
-Optimum v0.2.10 targets Vintage Story 1.22.3.
+Optimum v0.2.11 targets Vintage Story 1.22.3.
 
 - FSR 1.0 upscaling: EASU + RCAS shader passes with RenderScale (25-100%) and FsrSharpness sliders in the Extra settings tab.
 - install-linux.sh: interactive prerequisite installer with SteamOS (pacman), Debian, Fedora, and openSUSE support. Detects .NET SDK 10 even when the system dotnet reports 9.x.

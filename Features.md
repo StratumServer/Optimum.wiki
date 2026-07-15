@@ -1,6 +1,6 @@
 # Features
 
-Every optimization in Optimum v0.2.10. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+Every optimization in Optimum v0.2.11. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
 
 ## FSR 1.0 Upscaling
 
