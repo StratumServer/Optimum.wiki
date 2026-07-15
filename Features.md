@@ -1,6 +1,10 @@
 # Features
 
-Every optimization in Optimum v0.2.8. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+Every optimization in Optimum v0.2.10. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+
+## FSR 1.0 Upscaling
+
+**FidelityFX Super Resolution 1.0.** Optimum ships AMD's FSR 1.0 EASU + RCAS shader pipeline. RenderScale (25-100%) downsamples the scene before EASU upscales it to native resolution. RCAS applies adaptive sharpening controlled by FsrSharpness (0.0-1.0). At 75% render scale, FSR recovers full-resolution output with less GPU fill-rate cost than native rendering. Both sliders appear in the Extra settings tab. The pipeline runs unconditionally when RenderScale < 100; set it to 100 to bypass FSR entirely.
 
 ## Frame Timing
 
