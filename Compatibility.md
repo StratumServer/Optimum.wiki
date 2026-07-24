@@ -8,18 +8,29 @@ Optimum is client-only. It connects to any Vintage Story server running the matc
 
 Each Optimum release targets one Vintage Story version. Running Optimum built for 1.22.3 against a 1.22.2 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
 
+When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. However, if the new VS version changes internal APIs that Optimum patches, the patcher may fail — in that case Optimum falls back to launching vanilla with a warning.
+
 ## Client Mods
 
 Most client-side mods work with Optimum. Mods that add items, blocks, recipes, or UI elements through the standard modding API load without issues.
 
 Mods that may conflict:
 
-- Mods using Harmony to patch the same methods Optimum modifies at source level. The compiled DLL already contains the optimization, so a Harmony patch targeting the same code path may hit unexpected IL.
+- Mods using Harmony to patch the same methods Optimum transplants via Cecil. The patched DLL already contains the optimization, so a Harmony patch targeting the same code path may hit unexpected IL.
 - Mods that hook into entity rendering internals (custom renderers, shader injection).
 - Mods that replace the frame-limiting or game-loop logic.
-- OptiTime overlaps with Optimum. Disable OptiTime when you run Optimum; you do not need to remove it from the Mods folder.
 
-If a mod causes problems, disable it and test. Most issues are detectable at startup (crash or log error on shader compile / method resolution). Since 0.2.2, a mod that throws while the creative inventory search index builds no longer crashes the whole client: the affected item falls back to name-only search and the mod is named in the client log.
+If a mod causes problems, disable it and test. Most issues are detectable at startup (crash or log error on method resolution).
+
+## Known Mod Interactions
+
+| Mod | Status | Notes |
+|-----|--------|-------|
+| OptiTime | **Overlaps** | Optimum is the successor. Disable OptiTime. |
+| Eco Machina | Compatible | Optimum preserves IL slot layout in `CalculateVisibleFaces` |
+| VS Roofing | Compatible | LOD gate respects `canChisel` attribute |
+| SmithingPlus | Compatible | Creative search cache crash is contained |
+| Waypoint icon packs | Compatible | SVG reload fix prevents icon loss |
 
 ## Worlds and Saves
 
@@ -27,8 +38,12 @@ Optimum does not modify save formats, world generation, or block/item data. You 
 
 ## Multiplayer
 
-Other players do not see any difference when you connect with Optimum. The server sends the same packets, your client processes them the same way. The only change is on your GPU and CPU: less redundant work per frame.
+Other players cannot tell you're using Optimum. No protocol changes, no gameplay differences, no server-side detection. The only change is client-side: less redundant CPU/GPU work per frame.
 
 ## Vanilla Fallback
 
-If you encounter problems, switch back to your vanilla client. Your data path, worlds, and account remain intact. Optimum writes its settings under `Optimum*` keys in `clientsettings.json`; vanilla ignores keys it does not recognize.
+If the patcher fails at launch, Optimum automatically falls back to launching vanilla `Vintagestory.exe`. Your data path, worlds, and account remain intact. Optimum stores its settings in `.optimum/optimum.json` — vanilla ignores this file entirely.
+
+## Vanilla Files
+
+Optimum never modifies vanilla files. The patched DLL lives in `.optimum/cache/` — a separate directory. Uninstalling Optimum or verifying game integrity leaves vanilla in the exact state it was before.

@@ -4,15 +4,35 @@
 
 Vintage Story is developed and published by Anego Studios. All game assets, textures, sounds, models, and the original client binaries are the intellectual property of Anego Studios. Optimum does not distribute, bundle, or claim ownership of these files.
 
-## How Distribution Works
+## What Optimum Distributes
 
-Optimum distributes no game files. The release is source only: the performance patches and the Optimum source files, under GPL-3.0 + Commons Clause. It contains no game assets, no prebuilt binaries, and none of the official client code.
+Optimum releases include:
 
-When you build, the scripts download the official client directly from Anego Studios' CDN (`cdn.vintagestory.at`) onto your machine, reconstruct the engine source there, apply the Optimum patches, and produce a ready-to-run client locally. The game assets, the runtime, and the resulting DLLs all stay on your machine. They are never redistributed by Optimum.
+- **Optimum source code** (patches, launcher, patcher, build scripts) — GPL-3.0 + Commons Clause
+- **VintagestoryLib.Donor.dll** — compiled from the decompiled + patched engine source. This DLL contains only Optimum's optimized method bodies; it is not a functional game binary and cannot run independently. It serves as the "donor" from which the Cecil patcher transplants methods into the user's local vanilla DLL at runtime.
+
+Optimum does **not** distribute:
+- Game assets (textures, models, sounds, JSON definitions)
+- Complete functional game binaries
+- Account credentials or authentication bypass
+
+## How It Works Legally
+
+1. The user owns a legitimate Vintage Story license and has the game installed.
+2. Optimum's launcher reads the user's local `VintagestoryLib.dll` (never distributed).
+3. The Cecil patcher transplants optimized method bodies from `VintagestoryLib.Donor.dll` into a patched copy.
+4. The patched copy lives in `.optimum/cache/` on the user's machine — never uploaded or shared.
+5. The vanilla DLL remains unmodified on disk.
 
 ## What Optimum Owns
 
-Optimum's original contribution is the set of performance patches applied to the decompiled source, the optimized shader replacements, the build infrastructure, and the launcher branding. These files live in the `sources/`, `patches/`, and `scripts/` directories of the repository.
+Optimum's original contribution is:
+- The performance patches (source diffs in `patches/`)
+- The launcher and caching logic (`Optimum.Launcher/`)
+- The Cecil patcher (`Optimum.Patcher/`)
+- The installer scripts (`scripts/`)
+- Optimized shader replacements (`sources/shaders/`)
+- Build infrastructure and documentation
 
 ## What Optimum Does Not Own
 
@@ -20,10 +40,18 @@ Optimum's original contribution is the set of performance patches applied to the
 - The original unmodified client binaries
 - The Vintage Story name and logo (used only for compatibility identification)
 
-## License Interaction
+## License
 
-Optimum's GPL-3.0 + Commons Clause applies to Optimum's source code and patches. It does not extend to or override Anego Studios' rights over Vintage Story itself. Users must own a valid Vintage Story license to play. Optimum does not bypass, circumvent, or modify the game's account authentication.
+Optimum is licensed under **GPL-3.0 with the Commons Clause**:
+
+- **GPL-3.0**: You may use, modify, and redistribute the source. Copyleft applies — derivative works carry the same license.
+- **Commons Clause**: You may not sell Optimum or a product whose value derives from it.
+- **Vendor Exception**: Anego Studios has perpetual, irrevocable, royalty-free permission to use, modify, and incorporate Optimum patches into their products without the Commons Clause restriction.
 
 ## A Valid License is Required
 
-Optimum requires a legitimate Vintage Story account. The client authenticates with Anego Studios' servers on launch, the same as vanilla. There is no offline mode, no license crack, no authentication bypass.
+Optimum requires a legitimate Vintage Story account. The client authenticates with Anego Studios' servers on launch, same as vanilla. There is no offline mode, no license bypass, no authentication circumvention.
+
+## Relationship to Anego Studios
+
+Optimum is an independent community project. It is not affiliated with, endorsed by, sponsored by, or associated with Anego Studios. The Vendor Exception ensures that any optimization Optimum develops can be freely incorporated upstream if Anego Studios chooses.

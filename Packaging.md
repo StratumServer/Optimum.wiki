@@ -1,85 +1,74 @@
 # Packaging
 
-Packaging runs locally on your machine as part of the build. Optimum distributes no pre-built packages; the per-platform build scripts call these packaging scripts to assemble a ready-to-run client from the official client you downloaded. The optimized DLLs are platform-agnostic .NET IL, so one build can package for every OS. Each packaging script downloads the official Vintage Story client for the target platform, overlays the optimized DLLs and shaders, and rebrands the launcher.
+This page is for **developers** building release packages. End users just run the installer (see [[Installation]]).
 
-## Local Build Outputs
+## What a Release Package Contains
 
-| Output | Platform | Format |
-|---|---|---|
-| `Optimum-v0.2.3-win-x64.zip` | Windows x64 | Portable zip |
-| `Optimum-v0.2.3-linux-x64.tar.gz` | Linux x64 | tar.gz |
-| `Optimum-v0.2.3-mac-arm64.dmg` | macOS Apple Silicon | DMG (drag-to-Applications) |
-| `Optimum-v0.2.3-mac-x64.dmg` | macOS Intel | DMG (drag-to-Applications) |
+Unlike the old model (full game copy ~700MB), Optimum now ships as a small set of files (~15MB) that install alongside vanilla:
 
-## Commands
+| File | Purpose |
+|------|---------|
+| `Optimum.exe` | Launcher entry point |
+| `Optimum.dll` | Runtime patcher (cache, assembly loading) |
+| `Optimum.Patcher.dll` | Cecil patcher (method transplant) |
+| `VintagestoryLib.Donor.dll` | Compiled fork (source of optimized methods) |
+| `Mono.Cecil*.dll` | Cecil library |
+| Installer scripts | Platform-specific install/uninstall |
 
-Build all targets the host can produce:
-
-```bash
-make package
-```
-
-Or run individual scripts:
-
-```powershell
-pwsh ./scripts/package-linux.ps1               # tar.gz
-pwsh ./scripts/package-linux.ps1 -Format zip   # zip
-pwsh ./scripts/package-macos.ps1 -Arch arm64   # Apple Silicon .dmg
-pwsh ./scripts/package-macos.ps1 -Arch x64     # Intel .dmg
-pwsh ./scripts/package.ps1 -Zip                # Windows zip
-```
-
-Build a subset:
-
-```powershell
-pwsh ./scripts/package-all.ps1 -Targets linux-x64,osx-arm64
-```
-
-## Host Prerequisites (Linux)
-
-Beyond the build requirements (.NET 10 SDK, bash, git, curl, perl), full packaging on a Linux host needs:
+## Building a Release
 
 ```bash
-sudo apt install wine64 hfsprogs libbz2-dev cmake git
+# 1. Build the donor DLL (requires bootstrap)
+make build
+
+# 2. Publish the launcher (self-contained set of files)
+dotnet publish Optimum.Launcher -c Release
+
+# 3. The output is in Optimum.Launcher/bin/Release/net10.0/publish/
 ```
 
-| Tool | Purpose |
-|---|---|
-| `wine64` | Runs `innounp.exe` to extract the Windows Inno Setup installer |
-| `hfsprogs` | Provides `mkfs.hfsplus` for creating HFS+ disk images |
-| `libbz2-dev` | Build dependency for libdmg-hfsplus |
-| `cmake` + `git` | Build libdmg-hfsplus from source (one-time compile into `.tools/`) |
+## Platform Installers
 
-On first .dmg build, the script clones [mozilla/libdmg-hfsplus](https://github.com/mozilla/libdmg-hfsplus) into `.tools/` and compiles it.
+Each platform has an installer script that copies the published files into the user's VS directory:
 
-On first Windows package build off-Windows, the script downloads `innounp.exe` and runs it via wine to extract the Inno Setup installer.
+| Script | Platform |
+|--------|----------|
+| `scripts/install-windows.ps1` | Windows (GUI, Programs & Features) |
+| `scripts/install-linux.sh` | Linux (interactive terminal) |
+| `scripts/install-macos.sh` | macOS (interactive terminal) |
+| `scripts/uninstall.sh` | Linux/macOS removal |
+| `scripts/uninstall.ps1` | Windows removal |
 
-## Host x Target Matrix
+## Legacy Packaging (for source-distributed releases)
 
-| Produce ↓ \ on → | Linux host | macOS host | Windows host |
-|---|---|---|---|
-| **linux-x64** | tar.gz | tar.gz | tar.gz |
-| **osx-x64 / osx-arm64** | unsigned .dmg | signed .dmg (hdiutil) | .tar.gz fallback |
-| **win-x64** | zip (wine + innounp) | zip (wine + innounp) | zip (native) |
+The old packaging scripts still exist for producing standalone archives (useful for GitHub Release zip attachments):
 
-## Unsigned DMG Note
+```bash
+./scripts/package-linux.sh                     # tar.gz with full game
+./scripts/package-linux.sh --format appimage   # AppImage
+./scripts/package-macos.sh --arch arm64        # macOS .dmg
+```
 
-The .dmg files built on Linux are unsigned. macOS Gatekeeper shows a one-time warning on first open. Right-click the app and select Open to accept it. For a notarizable .dmg, build on macOS with an Apple Developer certificate.
+These produce the old-model packages where the vanilla client is overlaid with patched DLLs. They require the full build toolchain.
 
-## ARM
+## GitHub Release Workflow
 
-Vintage Story ships a native ARM client only for macOS (`osx-arm64`). Linux and Windows have no native ARM client from upstream. Those packages are x64-only. On ARM hardware, the x64 build runs via emulation (box64 on Linux, Windows-on-ARM x64 layer).
+For a release:
 
-## What the Overlay Contains
+1. Build: `make build`
+2. Publish launcher: `dotnet publish Optimum.Launcher -c Release`
+3. Create release zip with the installer + published files
+4. Tag: `git tag -a v0.2.12 -m "Optimum v0.2.12"`
+5. Push: `git push --tags`
+6. `gh release create v0.2.12 --title "Optimum v0.2.12" --notes-file CHANGELOG.md Optimum-v0.2.12-installer.zip`
 
-Each locally built package includes your downloaded vanilla client plus these replacements:
+## Host x Target
 
-- `Vintagestory.dll` (patched client entry with Server GC and Optimum branding)
-- `VintagestoryLib.dll` (Cecil-patched engine: 34 method transplants, 60 injected members)
-- `VintagestoryAPI.dll` (patched API with OptimumConfig and version tag)
-- `VSEssentials.dll`, `VSSurvivalMod.dll`, `VSCreativeMod.dll` (patched game mods)
-- `cairo-sharp.dll` (Cairo fork)
-- `assets/game/shaders/bilateralblur.fsh` + `.vsh` (7-tap SSAO blur)
-- `assets/game/shaders/chunkliquid.fsh` (3x3 foam grid)
-- Renamed launcher (`Optimum` / `Optimum.exe` with the Optimum icon)
-- Rebranded .desktop entry (Linux) or Info.plist + Icon.icns (macOS)
+The runtime patcher model is platform-agnostic — the same Optimum.dll + Donor.dll work on all platforms. Only `Optimum.exe` (the native host) differs per platform (it's a standard .NET apphost).
+
+| Build on | Targets |
+|----------|---------|
+| Any .NET 10 host | All platforms (framework-dependent) |
+| With `-r win-x64` | Self-contained Windows x64 |
+| With `-r linux-x64` | Self-contained Linux x64 |
+| With `-r osx-arm64` | Self-contained macOS ARM |
