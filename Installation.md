@@ -1,77 +1,106 @@
 # Installation
 
-Optimum ships as source. You download the source, run the build script for your platform, and the build produces a ready-to-run client on your machine. The build downloads the official Vintage Story client from Anego on your machine and applies the Optimum patches on top, so nothing copyrighted is redistributed.
+Optimum installs **into your existing Vintage Story directory**. It adds a few files alongside the vanilla game — nothing is modified, nothing is replaced. When you launch `Optimum.exe`, it applies performance patches on first run (cached for instant launches thereafter).
 
 ## Requirements
 
-- .NET 10 SDK
-- git, curl, python3, perl
-- bash (Linux and macOS have it; on Windows use the PowerShell script or installer below)
-
-## Download the Source
-
-Grab the source archive for the latest release from the [Releases](https://github.com/Zaldaryon/Optimum/releases) page (the `Source code (zip)` or `Source code (tar.gz)` link), then extract it. You can also clone the repository directly:
-
-```bash
-git clone https://github.com/Zaldaryon/Optimum.git
-cd Optimum
-```
+- A working [Vintage Story](https://www.vintagestory.at) installation (any platform)
+- That's it. No SDK, no build tools, no compilation.
 
 ## Windows (GUI Installer)
 
-The release includes a GUI installer that handles the full pipeline: prerequisite checks, decompile, patch, build, package, and install with registry entry and optional desktop/Start Menu shortcuts.
+1. Download the latest release from [Releases](https://github.com/Zaldaryon/Optimum/releases).
+2. Extract the zip anywhere.
+3. Double-click `install-windows.cmd`.
+4. The installer auto-detects your VS installation.
+   - If multiple installations are found, pick from the dropdown.
+   - If none are found, click Browse to locate your VS folder.
+5. Check/uncheck Desktop shortcut and Start Menu options.
+6. Click **Install**.
+7. Launch via the desktop shortcut, Start Menu, or `Optimum.exe` in your VS folder.
 
-1. Download `Source code (zip)` from [Releases](https://github.com/Zaldaryon/Optimum/releases/tag/v0.2.11).
-2. Extract the zip.
-3. Double-click `install-windows.cmd` to launch the installer.
-4. Accept the license agreement, click Install, and wait for the build to complete.
-5. Launch Optimum from the desktop shortcut or Start Menu.
+The installer registers Optimum in **Programs & Features** — you can uninstall from the Windows control panel like any other application.
 
-## Windows (Manual)
+### Upgrading
 
-1. Open the extracted folder in PowerShell.
-2. Run the build script:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File build-windows.ps1
-   ```
-3. The script bootstraps, builds, and packages `Optimum-v0.2.11-win-x64/`. Run `Optimum.exe` from that folder.
+Re-run the installer. It detects the existing Optimum version, removes the old files (preserving your settings), and installs the new version. The patch cache is cleared and regenerated on next launch.
+
+### Legacy Standalone Install
+
+If you have a previous Optimum version installed in a separate directory (the old model created a full game copy in `C:\Games\Optimum` or similar), the installer detects it and offers to remove that folder. The new model doesn't need a separate copy.
 
 ## Linux
 
-The interactive installer handles prerequisite checks and guides you through the full setup.
-
-1. Open a terminal in the extracted folder.
-2. Run:
-   ```bash
-   ./scripts/install-linux.sh
-   ```
-3. The installer detects your package manager (apt, dnf, zypper, pacman for SteamOS), offers to install missing tools, and builds the client. The script produces `Optimum-v0.2.11-linux-x64/`. Run `./Optimum` from inside it.
-
-For a portable single-file executable:
-
 ```bash
-make package-appimage
+./scripts/install-linux.sh
 ```
 
-This produces `Optimum-v0.2.11-linux-x64.AppImage`. Run it directly without installation.
+The interactive installer:
+- Auto-detects VS installations (common paths, Steam, Flatpak)
+- Shows a numbered list if multiple installations are found
+- Copies Optimum files to the selected VS directory
+- Creates a .desktop menu entry
+- Optionally creates a desktop shortcut
+
+Run the game with `run-optimum.sh` in your VS directory, or from the applications menu.
+
+### Upgrading
+
+Re-run the same script. It detects the existing version and upgrades in-place.
+
+### Legacy Standalone Install
+
+If you have the old standalone Optimum in `~/.local/share/optimum` or `~/Games/Optimum`, the installer detects it and offers to remove it.
 
 ## macOS
 
-1. Open a terminal in the extracted folder.
-2. Run the build script:
-   ```bash
-   ./build-macos.sh
-   ```
-3. The script produces `Optimum.app`. Drag it into your Applications folder.
+```bash
+./scripts/install-macos.sh
+```
 
-The first build downloads the official client (~570-610 MB) and takes a few minutes. The client launches with your existing account and data, no migration needed.
+The script detects VS in `~/Library/Application Support/vintagestory` or `/Applications/Vintagestory.app/Contents/MacOS/` and installs Optimum alongside it.
+
+## Uninstall
+
+Optimum only touches its own files. Uninstalling restores vanilla completely.
+
+| Platform | Method |
+|----------|--------|
+| Windows | Programs & Features → Optimum → Uninstall |
+| Windows | Re-run installer → click **Uninstall** |
+| Linux/macOS | `./scripts/uninstall.sh` |
+| Linux/macOS | `./scripts/install-linux.sh --uninstall --vs-dir /path` |
+| Manual (any) | Delete: `Optimum.exe`, `Optimum.dll`, `Optimum.deps.json`, `Optimum.runtimeconfig.json`, `Optimum.Patcher.dll`, `VintagestoryLib.Donor.dll`, `Mono.Cecil*.dll`, and the `.optimum/` folder |
+
+## How It Works
+
+```
+You launch Optimum.exe instead of Vintagestory.exe
+  → First launch: patches applied via Cecil (~2 seconds), cached to .optimum/cache/
+  → Every other launch: cache validated (<10ms), game starts instantly
+  → VS updates: cache auto-invalidates, re-patches next launch
+  → Failure: launches vanilla Vintagestory.exe with a warning
+```
 
 ## Data Path
 
-Optimum uses your standard Vintage Story data path by default. Your existing worlds, servers, and settings carry over with zero migration. To use a separate data path, launch with `--dataPath "/path/to/data"`.
+Optimum uses your standard Vintage Story data path. Your worlds, servers, settings, and mods carry over with zero migration. To use a separate data path, pass `--dataPath "/path/to/data"` to Optimum.exe.
 
 ## This is Not a Mod
 
-Do not place Optimum files in your Mods folder. Optimum is a standalone client that replaces the engine DLLs. It runs as its own application alongside (or instead of) the vanilla client.
+Optimum is not a .dll you drop into the Mods folder. It's a launcher that applies engine-level optimizations before the game starts. It's fully compatible with all mods — they load normally on top of the optimized engine.
 
-For the full build process and Makefile targets, see [[Building from Source]].
+## Files Installed
+
+| File | Purpose |
+|------|---------|
+| `Optimum.exe` | Launcher (what you run) |
+| `Optimum.dll` | Launcher logic (cache, assembly loading) |
+| `Optimum.Patcher.dll` | Cecil patcher (applies patches) |
+| `VintagestoryLib.Donor.dll` | Optimized method bodies (source of patches) |
+| `Mono.Cecil*.dll` | Cecil library (IL manipulation) |
+| `.optimum/cache/` | Cached patched DLL (auto-generated) |
+| `.optimum/optimum.json` | Your Optimum settings |
+| `.optimum/version` | Installed version marker |
+
+Total: ~15MB added to your VS directory. Vanilla files remain untouched.

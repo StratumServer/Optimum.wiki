@@ -1,30 +1,22 @@
 # Optimum
 
-Optimum is a client-side fork of Vintage Story that applies compile-time performance patches to the engine. It decompiles the official client, modifies the source, and recompiles optimized DLLs. No Harmony. No runtime patching. The engine itself runs faster.
+Optimum is a performance patch for Vintage Story that applies engine-level optimizations at launch time. It installs into your existing VS directory, never modifies vanilla files, and caches the result for instant subsequent launches.
 
-Players connect to any server without any server-side component. Worlds, accounts, and mods carry over unchanged.
+## Quick Start
 
-## Current Release
+1. Download from [Releases](https://github.com/Zaldaryon/Optimum/releases)
+2. Run the installer for your platform
+3. Launch `Optimum.exe` instead of `Vintagestory.exe`
 
-Optimum v0.2.11 targets Vintage Story 1.22.3.
-
-- FSR 1.0 upscaling: EASU + RCAS shader passes with RenderScale (25-100%) and FsrSharpness sliders in the Extra settings tab.
-- install-linux.sh: interactive prerequisite installer with SteamOS (pacman), Debian, Fedora, and openSUSE support. Detects .NET SDK 10 even when the system dotnet reports 9.x.
-- ilspycmd version range: accepts 10.1.0.x and 10.1.1.x (centralized in .config/ilspycmd-compat.json).
-- Entity light batching: chunk light lookups for visible entities resolve in one batched pass (42-67% CPU reduction, zero allocation).
-- Shader state cache: uniform uploads and UBO resolution happen once per render pass instead of per entity (83% reduction at 32+ entities).
-- VS Roofing 1.6.3 compatibility: roof blocks no longer get replaced with solid cubes by the chisel LOD gate.
-- Background FPS focus debounce: 300ms hysteresis prevents false triggers during world load.
-- Frame pacing timer resolution: `timeBeginPeriod(1)` on Windows, core-count gate for the spin tail.
-- Linux font fix: vanilla's pristine `cairo-sharp.dll` ships without recompilation.
+First launch takes ~2 seconds to apply patches. Every launch after that is instant.
 
 ## Pages
 
-- [[Installation]]
-- [[Features]]
-- [[Settings]]
-- [[Building from Source]]
-- [[Packaging]]
-- [[Compatibility]]
-- [[Legal]]
-- [[FAQ]]
+- [[Installation]] — Setup, upgrade, and uninstall instructions
+- [[Features]] — Complete list of optimizations with descriptions
+- [[Settings]] — Configurable options in the Extra settings tab
+- [[Compatibility]] — Mod and server compatibility notes
+- [[FAQ]] — Frequently asked questions
+- [[Building from Source]] — For developers who want to modify Optimum
+- [[Packaging]] — Creating distribution packages
+- [[Legal]] — License, attribution, and vendor exception
