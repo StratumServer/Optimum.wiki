@@ -84,3 +84,5 @@ Version 0.2.4 shipped SSAO and bloom blur shaders (`bilateralblur`, `blur`) that
 **VS Roofing LOD Fix.** Roof blocks from VS Roofing 1.6.3 use `BlockEntityMicroBlock` but set `canChisel = false`. The chisel LOD gate checked `canChisel` with a default of true, replacing roof meshes with cubes. Optimum reads the attribute and skips LOD substitution when false.
 
 **Linux Font Rendering.** Optimum recompiled `cairo-sharp.dll` from source, producing different codegen than Anego's build. Glyph shapes (the "pointy g" report) differed on Linux. Optimum now ships vanilla's pristine `cairo-sharp.dll` and `.pdb` without modification.
+
+**SVG Asset Reload.** Mods that hold `IAsset` references from `GetMany(loadAsset: false)` and draw them after `OnAllAssetsLoadedAndClientJoined` unloads the textures category (waypoint icon packs drawing `wp*` CustomIcons) crash with `ArgumentNullException` in vanilla. Optimum reloads the asset from its Origin before the throw path, keeping icons drawing at the cost of a few KB per SVG. If the reload fails, the vanilla throw still fires.
