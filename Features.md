@@ -72,6 +72,10 @@ Together, measured via `.optimum stutterwatch`, these reduced per-call cost from
 
 **BlockPos Reuse in Particle Ticks.** Ticking blocks spawn particles in a loop. Vanilla allocates a new BlockPos struct per particle per tick. Optimum reuses a single BlockPos instance across the loop, zeroing GC pressure from this path.
 
+**Lock Contention Reduction.** Ten high-contention locks in the render path (`Monitor.Enter`/`Exit` pairs on shared chunk, entity, and mesh data) now use `System.Threading.Lock` (the .NET 9+ lightweight lock). The new lock skips kernel transitions under low contention and reduces spin counts. Measurable on machines with 8+ threads where render and mesh-build threads compete for the same chunk segment locks.
+
+**Mat4f.Multiply Inlining.** Thirteen hot 4x4 matrix methods (Multiply, Translate, Scale, Rotate, etc.) carry `[MethodImpl(AggressiveInlining)]`. These methods run 50,000+ times per frame during entity rendering and mesh transforms. The inlining hint eliminates call/ret overhead and enables the JIT to fold the multiplication into the caller.
+
 ## Shader Optimizations
 
 Optimum ships modified GLSL shaders in `assets/game/shaders/`. These replace the vanilla shaders at deploy time. They produce identical visual output to vanilla (or output within rounding error) and have no runtime toggle.
@@ -104,3 +108,5 @@ Version 0.2.4 shipped SSAO and bloom blur shaders (`bilateralblur`, `blur`) that
 **Prospecting Pick Node Search Silently Failing.** Node Search Mode never printed "no ore nearby" or any quantity result (Density Search Mode still worked). Two fields added for the node-search optimization had no initializer run under the runtime patcher, so the first lookup threw before any chat message could be sent. Fixed by lazily initializing on first use.
 
 **Animation Lookup Allocation.** Every animated entity's animation-state lookup lowercased its animation code on every call instead of using a case-insensitive dictionary comparer - a string allocation per lookup, per entity, per frame. Fixed at the API level.
+
+**Creative Search Cache Crash Containment.** The creative inventory search caches results in a dictionary keyed by search string. A mod that registers a collectible with a null code causes a `NullReferenceException` during cache population, which vanilla propagates to the render thread and crashes the client. Optimum wraps the cache build in a try-catch, logs the offending mod's assembly name, and falls back to an empty result set. The search returns no matches for that query instead of killing the session.

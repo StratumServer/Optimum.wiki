@@ -6,7 +6,7 @@ Optimum is client-only. It connects to any Vintage Story server running the matc
 
 ## Version Matching
 
-Each Optimum release targets one Vintage Story version. Running Optimum built for 1.22.5 against a 1.22.4 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
+Each Optimum release targets one Vintage Story version. Running Optimum built for 1.22.5 against a 1.22.2 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
 
 When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. If the new VS version changes an internal API, the patcher reports the failure, restores built-in vanilla mods, and exits before the game starts.
 

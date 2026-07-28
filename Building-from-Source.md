@@ -34,7 +34,7 @@ The bootstrap script downloads the official Windows installer, extracts it with 
 
 ## What Bootstrap Does
 
-1. Downloads the official Vintage Story 1.22.5 client archive for your platform (resolved via the Anego version manifest).
+1. Downloads the official Vintage Story 1.22.5 client archive for your platform.
 2. Extracts it into `.vanilla/`.
 3. Decompiles `VintagestoryLib.dll` and `Vintagestory.dll` with ilspycmd into `build/`.
 4. Runs post-decompile fixup regex (ref-casts, GeneratedRegex, ErrorCallback alias, ambiguous calls).
