@@ -10,7 +10,7 @@ No. Optimum is client-only and works with any server running the matching Vintag
 
 ## Do I need to build from source?
 
-No. The installer handles everything. Download the release, run the installer, done. Building from source is only for developers who want to modify Optimum. See [[Installation]] for user instructions, [[Building from Source]] for developer setup.
+Yes, but the installer does it for you. Vintage Story is proprietary, so Optimum cannot legally ship game binaries — releases are source-only. Clone the repository and run the installer for your platform; it checks prerequisites, downloads and decompiles the official client, applies the patches, compiles, and installs the result. You need the .NET 10 SDK, Git, and an existing Vintage Story install. See [[Installation]].
 
 ## Will I get banned for using Optimum?
 
@@ -26,7 +26,7 @@ Launch with `--dataPath "/path/to/data"` or create a `datapath.cfg` file in the 
 
 ## Does Optimum modify my game files?
 
-No. Optimum adds its own files alongside vanilla (Optimum.exe, Optimum.dll, etc.) but never modifies Vintagestory.exe, VintagestoryLib.dll, or any other vanilla file. The patched DLL lives in `.optimum/cache/` — a separate location. Uninstalling Optimum restores vanilla instantly.
+No. The installer builds a separate, self-contained Optimum folder and leaves your original Vintage Story installation exactly as it was. Inside that folder, the engine and built-in mod assemblies also stay vanilla on disk — Optimum patches copies of them into `.optimum/cache/` at launch. Deleting the Optimum folder removes Optimum completely.
 
 ## What happens when Vintage Story updates?
 
@@ -48,13 +48,13 @@ Launch `Vintagestory.exe` instead of `Optimum.exe`. Or uninstall Optimum (Progra
 
 Depends on your hardware, view distance, and scene complexity. Frame pacing improvements reduce stutter on any hardware. CPU-bound players with high entity counts benefit from the distance gates. GPU-bound players benefit from FSR and shader reductions. The `.optimum status` command shows per-optimization counters.
 
-## The first launch is slow (~2 seconds). Is that normal?
+## The first launch is slow. Is that normal?
 
-Yes. On first launch (or after a VS update), Optimum applies Cecil patches to VintagestoryLib.dll. The result is cached, so every subsequent launch is instant (<10ms overhead).
+Yes. On first launch (or after a VS or Optimum update), Optimum applies Cecil patches to VintagestoryLib.dll, VintagestoryAPI.dll, VSEssentials.dll and VSSurvivalMod.dll, showing a splash screen while it works. The result is cached, so every subsequent launch is instant.
 
-## I had the old Optimum (separate directory with full game copy). What now?
+## I had Optimum 0.2.x. Do I need to do anything?
 
-The new installer detects the legacy installation and offers to remove it. The new model installs into your existing VS directory — no separate game copy needed, no 700MB duplication.
+Yes — 0.3.0 is an architectural rewrite. 0.2.x shipped pre-patched game assemblies; 0.3.0 ships a launcher that patches assemblies at startup instead. Remove the old Optimum installation and run the 0.3.0 installer fresh. Your worlds, settings and mods live in the shared Vintage Story data path and carry over untouched.
 
 ## The installer doesn't find my VS installation.
 
@@ -67,3 +67,7 @@ Yes. The source is GPL-3.0 with the Commons Clause. Pull requests are welcome. S
 ## I got a crash at startup with "Field not found" or "Method not found".
 
 The cached DLL may be stale. Delete `.optimum/cache/` in your VS directory and relaunch — Optimum will re-patch cleanly. If it persists, the Optimum version may be incompatible with your VS version. Check the [Releases](https://github.com/Zaldaryon/Optimum/releases) page for the correct version.
+
+## The Extra tab is missing and the version label says plain "v1.22.5".
+
+That means patching failed and the launcher fell back to a vanilla launch. Check `Logs/optimum-launcher.log` in your data path — it records every patch step and the reason for the fallback. Deleting `.optimum/cache/` and relaunching forces a clean re-patch.

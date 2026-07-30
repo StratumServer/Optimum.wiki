@@ -16,9 +16,10 @@ Optimum adds an **Extra** tab to the client settings dialog. All toggles default
 | Throttle Wind Updates | Cache wind speed for 4 frames instead of every frame | ON |
 | Reduce Distant Particles | Skip particle emitters beyond 48 blocks | ON |
 | Simplify Distant Chiseled Blocks | Render far chiseled blocks as solid cubes | ON |
-| Dynamic Light Cache | Cache chunk light lookups for entity rendering | ON |
-| Entity Light Batch | Batch entity light resolution per chunk group | ON |
-| Entity Shader Cache | Cache shader state across entity renderers per pass | ON |
+| Smart Chunk Culling | Scale the occlusion-culling chunk threshold with view distance | ON |
+| Reuse Light Scans | Reuse the previous frame's dynamic-light scan while standing still | ON |
+| Batch Entity Light Reads | Group visible entity light samples by chunk | ON |
+| Cache Entity Shader State | Share view/water uniforms and the animation buffer lookup per pass | ON |
 
 ## Sliders
 
@@ -27,15 +28,20 @@ Optimum adds an **Extra** tab to the client settings dialog. All toggles default
 | Shadow Distance | 20-200 | 80 | blocks |
 | Collision Distance | 16-128 | 64 | blocks |
 | Chisel LOD Distance | 32-256 | 48 | blocks |
-| Render Scale (FSR) | 25-100 | 100 | percent |
+
+## Dropdowns
+
+| Setting | Options | Default |
+|---|---|---|
+| Render Scale (FSR) | Native (1.0x), Quality (0.85x), Balanced (0.77x), Performance (0.67x) | Native |
 
 ## FSR 1.0 Upscaling
 
-When Render Scale is below 100%, Optimum activates the AMD FidelityFX Super Resolution 1.0 pipeline:
+Below Native, Optimum renders the world at the selected scale and runs the AMD FidelityFX Super Resolution 1.0 pipeline:
 - **EASU** (Edge-Adaptive Spatial Upsampling): upscales the lower-resolution framebuffer to native resolution
-- **RCAS** (Robust Contrast-Adaptive Sharpening): applies perceptual sharpening
+- **RCAS** (Robust Contrast-Adaptive Sharpening): applies contrast-adaptive sharpening
 
-At 75% render scale, FSR recovers near-native quality with significantly reduced GPU fill-rate cost. Set to 100% to bypass FSR entirely (no overhead).
+Lower scales give more FPS at the cost of some softness. Changing the setting rebuilds the framebuffers and reloads shaders immediately — no restart. Native bypasses FSR entirely with no overhead, and produces output identical to vanilla.
 
 ## Non-Configurable Optimizations
 
@@ -44,12 +50,10 @@ These run unconditionally because they produce identical output with zero tradeo
 - Ambient sound position gate (skip when stationary)
 - Fly sound volume deduplication (skip below 1% delta)
 - BlockPos reuse in particle ticks
-- Mat4f.Multiply inlining (compile-time)
 - Animation check reorder (distance before frustum)
 - Name-tag frustum reuse (IsRendered flag)
 - Entity render distance pre-cull
 - Lock contention reduction (System.Threading.Lock)
-- Server GC with DATAS
 - Chunk upload scratch buffer reuse
 - Chunk sort skip (only re-sort when player moves)
 - SVG asset reload (prevents mod icon loss)
@@ -67,4 +71,15 @@ Additional commands:
 
 ## Persistence
 
-Settings persist to `.optimum/optimum.json` in your VS data path. Each toggle and slider writes on change. Removing Optimum and reverting to vanilla ignores this file.
+Settings persist to `.optimum/optimum.json` in your VS data path. Each toggle, slider and dropdown writes on change. Removing Optimum and reverting to vanilla ignores this file.
+
+## Config-file-only settings
+
+A few options have no Extra-tab control and are edited directly in `.optimum/optimum.json`:
+
+| Key | Default | What it does |
+|---|---|---|
+| `MapPageCache` | `true` | Enable the map page cache |
+| `MapPageCacheMaxLayers` | `128` | GPU texture-array layers (clamped 16-512) |
+| `MapPageCacheBc7` | `true` | Use BC7 compression when the GPU supports it |
+| `MapPageCachePregen` | `false` | Fill unexplored map chunks with approximated terrain |

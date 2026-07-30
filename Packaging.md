@@ -4,28 +4,31 @@ This page is for **developers** building release packages. End users just run th
 
 ## What a Release Package Contains
 
-Unlike the old model (full game copy ~700MB), Optimum now ships as a small set of files (~15MB) that install alongside vanilla:
+A release package is a self-contained Optimum folder: a fresh copy of a local Vintage Story installation, with the launcher, the Cecil patcher, the runtime donors and the optimized asset overlay added. The engine and built-in mods in that copy stay vanilla — the launcher patches copies of them at startup.
 
-| File | Purpose |
+| Component | Purpose |
 |------|---------|
-| `Optimum.exe` | Launcher entry point |
-| `Optimum.dll` | Runtime patcher (cache, assembly loading) |
-| `Optimum.Patcher.dll` | Cecil patcher (method transplant) |
-| `VintagestoryLib.Donor.dll` | Compiled fork (source of optimized methods) |
-| `Mono.Cecil*.dll` | Cecil library |
-| Installer scripts | Platform-specific install/uninstall |
+| Copy of the vanilla install | The game itself, left unmodified |
+| `Optimum.exe` / `Optimum.dll` | Launcher: cache validation, splash screen, assembly loading |
+| `Optimum.Patcher.dll` + `Mono.Cecil*.dll` | Cecil patcher (transplant, injection, IL hooks) |
+| `Optimum.Api.Contracts.dll` / `Optimum.GameContent.dll` | Optimum bridge and runtime mod system |
+| `runtimes/<rid>/native/` | GLFW and Skia natives for the splash screen |
+| `.optimum/donors/` | `VintagestoryLib.Donor.dll`, `VintagestoryAPI.Contracts.dll`, `VSEssentials.Donor.dll`, `VSSurvivalMod.Donor.dll` |
+| `.optimum/vanilla/Mods/` | Pristine `VSEssentials.dll` / `VSSurvivalMod.dll` as patch input |
+| `assets/game/shaders/`, `assets/game/lang/` | Optimized shader and Optimum language overlay |
 
 ## Building a Release
 
 ```bash
-# 1. Build the donor DLL (requires bootstrap)
-make build
-
-# 2. Publish the launcher (self-contained set of files)
-dotnet publish Optimum.Launcher -c Release
-
-# 3. The output is in Optimum.Launcher/bin/Release/net10.0/publish/
+make build              # bootstrap + compile donors and launcher
+make package            # all targets this host can produce
+make package-linux      # tar.gz
+make package-appimage   # single .AppImage executable
+make package-macos      # .dmg (ARCH=arm64 or x64)
+make package-win        # Windows folder + zip (native Windows or WSL)
 ```
+
+On Windows, `scripts/package.ps1` is the authoritative script: it resolves a local Vintage Story install, runs `prepare-runtime-donors.ps1`, stages the copy, installs the launcher/patcher/donors, and overlays shaders and lang strings.
 
 ## Platform Installers
 
@@ -39,36 +42,24 @@ Each platform has an installer script that copies the published files into the u
 | `scripts/uninstall.sh` | Linux/macOS removal |
 | `scripts/uninstall.ps1` | Windows removal |
 
-## Legacy Packaging (for source-distributed releases)
-
-The old packaging scripts still exist for producing standalone archives (useful for GitHub Release zip attachments):
-
-```bash
-./scripts/package-linux.sh                     # tar.gz with full game
-./scripts/package-linux.sh --format appimage   # AppImage
-./scripts/package-macos.sh --arch arm64        # macOS .dmg
-```
-
-These produce the old-model packages where the vanilla client is overlaid with patched DLLs. They require the full build toolchain.
-
 ## GitHub Release Workflow
 
-For a release:
+Releases are source-only — no binary asset is attached, since Vintage Story is proprietary.
 
-1. Build: `make build`
-2. Publish launcher: `dotnet publish Optimum.Launcher -c Release`
-3. Create release zip with the installer + published files
-4. Tag: `git tag -a v0.2.12 -m "Optimum v0.2.12"`
-5. Push: `git push --tags`
-6. `gh release create v0.2.12 --title "Optimum v0.2.12" --notes-file CHANGELOG.md Optimum-v0.2.12-installer.zip`
+1. Build and verify: `make build`, `make test`
+2. Update `docs/patch-shipping-audit-0.3.0.md` if the shipping inventory changed
+3. Tag: `git tag -a v0.3.0 -m "Optimum v0.3.0 for Vintage Story 1.22.5"`
+4. Push: `git push --tags`
+5. `gh release create v0.3.0 --title "v0.3.0" --notes-file RELEASE_NOTES.md`
 
-## Host x Target
+## Host x Target Matrix
 
-The runtime patcher model is platform-agnostic — the same Optimum.dll + Donor.dll work on all platforms. Only `Optimum.exe` (the native host) differs per platform (it's a standard .NET apphost).
+| Produce ↓ \ on → | Linux host | macOS host | Windows host |
+|---|---|---|---|
+| **linux-x64** | ✅ tar.gz / AppImage | ✅ tar.gz | ✅ tar.gz |
+| **osx-x64 / osx-arm64** | ✅ unsigned .dmg | ✅ signed .dmg (hdiutil) | ⚠️ .tar.gz fallback |
+| **win-x64** | ✅ WSL, or prefilled official cache | ⚠️ prefilled official cache | ✅ native |
 
-| Build on | Targets |
-|----------|---------|
-| Any .NET 10 host | All platforms (framework-dependent) |
-| With `-r win-x64` | Self-contained Windows x64 |
-| With `-r linux-x64` | Self-contained Linux x64 |
-| With `-r osx-arm64` | Self-contained macOS ARM |
+The .dmg files built on Linux are unsigned; macOS Gatekeeper shows a warning on first open, so users right-click > Open to accept. For a notarizable .dmg, build on macOS with an Apple Developer certificate.
+
+**ARM note.** Vintage Story ships native ARM clients only for macOS (`osx-arm64`). Linux and Windows have no native ARM client; those packages are x64-only and run on ARM hardware via emulation.

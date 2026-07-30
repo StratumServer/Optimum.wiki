@@ -2,11 +2,11 @@
 
 ## Server Compatibility
 
-Optimum is client-only. It connects to any Vintage Story server running the matching game version (currently 1.22.3). The server does not need any modification. From the server's perspective, Optimum looks like a standard client.
+Optimum is client-only. It connects to any Vintage Story server running the matching game version (currently 1.22.5). The server does not need any modification. From the server's perspective, Optimum looks like a standard client.
 
 ## Version Matching
 
-Each Optimum release targets one Vintage Story version. Running Optimum built for 1.22.3 against a 1.22.2 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
+Each Optimum release targets one Vintage Story version. Running Optimum built for 1.22.5 against a 1.22.4 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
 
 When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. However, if the new VS version changes internal APIs that Optimum patches, the patcher may fail — in that case Optimum falls back to launching vanilla with a warning.
 
@@ -31,6 +31,7 @@ If a mod causes problems, disable it and test. Most issues are detectable at sta
 | VS Roofing | Compatible | LOD gate respects `canChisel` attribute |
 | SmithingPlus | Compatible | Creative search cache crash is contained |
 | Waypoint icon packs | Compatible | SVG reload fix prevents icon loss |
+| Mods using Harmony/MonoMod | Partially incompatible | MonoMod's JIT hook layer references .NET 6 assemblies (e.g. `PresentationFramework 6.0.2.0`) that don't exist on the .NET 10 runtime Optimum ships. Harmony patches to gameplay code generally apply fine; the failure surfaces specifically when a MonoMod-hooked path tries to load a missing .NET 6 assembly, most visibly the WPF-based error dialog. |
 
 ## Worlds and Saves
 

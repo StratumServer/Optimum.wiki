@@ -1,14 +1,14 @@
 # Optimum
 
-Optimum is a performance patch for Vintage Story that applies engine-level optimizations at launch time. It installs into your existing VS directory, never modifies vanilla files, and caches the result for instant subsequent launches.
+Optimum is a performance patch for Vintage Story that applies engine-level optimizations at launch time. It builds from source against your own Vintage Story installation, never modifies your vanilla files, and caches the patched assemblies for instant subsequent launches.
 
 ## Quick Start
 
-1. Download from [Releases](https://github.com/Zaldaryon/Optimum/releases)
-2. Run the installer for your platform
-3. Launch `Optimum.exe` instead of `Vintagestory.exe`
+1. Clone the repository (releases are source-only — Vintage Story is proprietary)
+2. Run the installer for your platform (`install-windows.cmd` or `./scripts/install-linux.sh`)
+3. Launch Optimum from the shortcut the installer creates
 
-First launch takes ~2 seconds to apply patches. Every launch after that is instant.
+First launch applies patches to four assemblies while a splash screen shows progress. Every launch after that is instant.
 
 ## Pages
 
