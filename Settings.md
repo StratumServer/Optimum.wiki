@@ -83,3 +83,9 @@ A few options have no Extra-tab control and are edited directly in `.optimum/opt
 | `MapPageCacheMaxLayers` | `128` | GPU texture-array layers (clamped 16-512) |
 | `MapPageCacheBc7` | `true` | Use BC7 compression when the GPU supports it |
 | `MapPageCachePregen` | `false` | Fill unexplored map chunks with approximated terrain |
+| `EntityTesselationFrameBudget` | `2` | Caps dressed-entity re-tesselations per frame, spreading the rest across following frames |
+| `EntityOutfitShapeCache` | `false` | Reuses the assembled gear shape and resolved textures for an outfit combination already built once |
+| `EntityOutfitAnimatorCache` | `false` | Reuses the built animator (pose graph) across entities sharing an outfit combination |
+| `EntityOutfitTexturePrewarm` | `false` | Inserts every outfit variant's textures into the atlas during the loading screen instead of on first encounter mid-gameplay |
+
+The four `EntityOutfit*`/`EntityTesselation*` settings target the trader/villager re-tesselation stutter (50-230ms single-frame spikes when several dressed NPCs load in at once, e.g. a caravan arriving) and default off pending broader gameplay testing. See [Features](Features.md#rendering) for the full explanation.

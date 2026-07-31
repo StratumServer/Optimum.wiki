@@ -1,6 +1,6 @@
 # Features
 
-Every optimization that ships in Optimum v0.3.0. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+Every optimization that ships in Optimum v0.3.2. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
 
 Optimum patches copies of your game's assemblies at launch. An optimization reaches the game only when a Cecil target, an API rule, or a runtime donor manifest owns it — the full inventory, including source patches that do not currently ship, is in [`docs/patch-shipping-audit-0.3.0.md`](https://github.com/Zaldaryon/Optimum/blob/main/docs/patch-shipping-audit-0.3.0.md).
 
@@ -39,6 +39,14 @@ Optimum patches copies of your game's assemblies at launch. An optimization reac
 **Smart Chunk Culling.** Vanilla only enables occlusion culling once 100+ chunks are loaded, so it never helps at low view distances. Optimum scales that threshold with your view distance instead. No visual difference. Togglable in settings.
 
 **Dynamic Light Scan Reuse.** Every frame, vanilla scans nearby entities for dynamic light sources (held torches, glowing creatures). While the player stands still, Optimum reuses the previous frame's scan; it refreshes as soon as the player moves, and at most every 15 frames, so a new light still appears within a quarter of a second. Togglable in settings.
+
+**Trader/Villager Re-tesselation Stutter Fix (opt-in).** Dressed NPCs re-tesselating their shape and gear (a caravan arriving, entering a village) could cost 50-230ms in a single frame. Three settings target this, configurable only via `ModConfig/optimum.json` (no in-game toggle yet), all default OFF pending broader testing:
+- `EntityTesselationFrameBudget` caps how many dressed-entity re-tesselations run per frame, spreading the rest across following frames instead of front-loading them all at once.
+- `EntityOutfitShapeCache` reuses the fully assembled gear shape and resolved textures for an outfit combination already built once, instead of re-parsing every gear piece's shape JSON and re-walking the step-parenting element tree per entity.
+- `EntityOutfitAnimatorCache` reuses the built animator (pose graph) for entities sharing the same outfit combination instead of rebuilding it from scratch on every re-tesselation - the largest remaining cost in this path, mirroring vanilla's own `AnimationCache` but keyed to also include the outfit (vanilla's cache key can't tell outfits apart).
+- `EntityOutfitTexturePrewarm` inserts every outfit variant's textures into the atlas once during the loading screen instead of on first encounter mid-gameplay, where a texture atlas cache miss can cost 100ms+ in a single frame.
+
+Together, measured via `.optimum stutterwatch`, these reduced per-call cost from 58-230ms down to 7-9ms in real gameplay testing.
 
 **Name-Tag Frustum Reuse.** Vanilla runs a frustum visibility check per HUD element per entity (name tag, health bar, debug info). Optimum reuses the `entity.IsRendered` flag set during the render pass instead of recomputing SphereInFrustum per entity per frame.
 
@@ -92,3 +100,7 @@ Version 0.2.4 shipped SSAO and bloom blur shaders (`bilateralblur`, `blur`) that
 **Chiseled Block Shadow LOD.** The distant full-cube chisel proxy was reaching the shadow depth map at any range, so chiseled blocks cast full-block shadows even right next to the camera, and the frustum bridge returned one visibility answer for both chisel LOD levels — drawing both meshes at once up close and neither past the threshold. Fixed in 0.3.0 with a dedicated shadow-pass hook and per-LOD branching.
 
 **#9718: Crucible Black Above 900°C.** `CrucibleInFirepitRenderer` added incandescence colour into `RgbaLightIn`, saturating the light vector past 1.0, which some Nvidia drivers render as black. Glow now goes through the dedicated `RgbaGlowIn` uniform, matching the forge renderer.
+
+**Prospecting Pick Node Search Silently Failing.** Node Search Mode never printed "no ore nearby" or any quantity result (Density Search Mode still worked). Two fields added for the node-search optimization had no initializer run under the runtime patcher, so the first lookup threw before any chat message could be sent. Fixed by lazily initializing on first use.
+
+**Animation Lookup Allocation.** Every animated entity's animation-state lookup lowercased its animation code on every call instead of using a case-insensitive dictionary comparer - a string allocation per lookup, per entity, per frame. Fixed at the API level.
