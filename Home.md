@@ -19,4 +19,5 @@ First launch applies patches to four assemblies while a splash screen shows prog
 - [[FAQ]] — Frequently asked questions
 - [[Building from Source]] — For developers who want to modify Optimum
 - [[Packaging]] — Creating distribution packages
+- [[optimum-0.3.3-release-notes]]: Release fixes and validation
 - [[Legal]] — License, attribution, and vendor exception

@@ -1,8 +1,8 @@
 # Features
 
-Every optimization that ships in Optimum v0.3.2. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+Every optimization that ships in Optimum v0.3.3. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
 
-Optimum patches copies of your game's assemblies at launch. An optimization reaches the game only when a Cecil target, an API rule, or a runtime donor manifest owns it — the full inventory, including source patches that do not currently ship, is in [`docs/patch-shipping-audit-0.3.0.md`](https://github.com/Zaldaryon/Optimum/blob/main/docs/patch-shipping-audit-0.3.0.md).
+Optimum patches copies of your game's assemblies at launch. An optimization reaches the game only when a Cecil target, an API rule, or a runtime donor manifest owns it: the full inventory, including source patches that do not currently ship, is in [`docs/patch-shipping-audit-0.3.0.md`](https://github.com/Zaldaryon/Optimum/blob/main/docs/patch-shipping-audit-0.3.0.md).
 
 ## FSR 1.0 Upscaling
 
