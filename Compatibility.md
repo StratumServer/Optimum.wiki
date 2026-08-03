@@ -8,7 +8,7 @@ Optimum is client-only. It connects to any Vintage Story server running the matc
 
 Each Optimum release targets one Vintage Story version. Running Optimum built for 1.22.5 against a 1.22.4 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
 
-When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. However, if the new VS version changes internal APIs that Optimum patches, the patcher may fail — in that case Optimum falls back to launching vanilla with a warning.
+When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. If the new VS version changes an internal API, the patcher reports the failure, restores built-in vanilla mods, and exits before the game starts.
 
 ## Client Mods
 
@@ -41,9 +41,9 @@ Optimum does not modify save formats, world generation, or block/item data. You 
 
 Other players cannot tell you're using Optimum. No protocol changes, no gameplay differences, no server-side detection. The only change is client-side: less redundant CPU/GPU work per frame.
 
-## Vanilla Fallback
+## Patch Failure
 
-If the patcher fails at launch, Optimum automatically falls back to launching vanilla `Vintagestory.exe`. Your data path, worlds, and account remain intact. Optimum stores its settings in `.optimum/optimum.json` — vanilla ignores this file entirely.
+Optimum never starts `Vintagestory.exe` after a patch failure. The launcher invalidates incomplete cache data, restores built-in vanilla mods, records `Launch aborted` in `Logs/optimum-launcher.log`, and returns a nonzero exit code. Launch `Vintagestory.exe` yourself when you need an independent vanilla run.
 
 ## Vanilla Files
 

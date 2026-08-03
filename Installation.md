@@ -82,7 +82,7 @@ You launch Optimum.exe instead of Vintagestory.exe
     → results cached to .optimum/cache/
   → Every other launch: cache validated, game starts instantly
   → VS or Optimum updates: cache auto-invalidates, re-patches next launch
-  → Failure: launches vanilla Vintagestory.exe with a warning
+  → Failure: logs the reason, restores built-in vanilla mods, and exits before the game starts
 ```
 
 ## Data Path

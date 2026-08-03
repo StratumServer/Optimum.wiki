@@ -30,7 +30,7 @@ No. The installer builds a separate, self-contained Optimum folder and leaves yo
 
 ## What happens when Vintage Story updates?
 
-The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL (~2 seconds). If the new VS version changes internals that break the patcher, Optimum falls back to launching vanilla with a warning.
+The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new VS version changes internals that break the patcher, Optimum records the failure, restores built-in vanilla mods, and exits before the game starts. Check `Logs/optimum-launcher.log` for the reason.
 
 ## Does Optimum work on ARM Linux / ARM Windows?
 
@@ -54,7 +54,7 @@ Yes. On first launch (or after a VS or Optimum update), Optimum applies Cecil pa
 
 ## I had Optimum 0.2.x. Do I need to do anything?
 
-Yes — 0.3.0 is an architectural rewrite. 0.2.x shipped pre-patched game assemblies; 0.3.0 ships a launcher that patches assemblies at startup instead. Remove the old Optimum installation and run the 0.3.0 installer fresh. Your worlds, settings and mods live in the shared Vintage Story data path and carry over untouched.
+Yes. Optimum 0.3.3 uses the runtime launcher introduced in the 0.3.x series. Older 0.2.x installations shipped pre-patched game assemblies. Remove the old Optimum installation and run the 0.3.3 installer fresh. Your worlds, settings and mods live in the shared Vintage Story data path and carry over untouched.
 
 ## The installer doesn't find my VS installation.
 
@@ -70,4 +70,4 @@ The cached DLL may be stale. Delete `.optimum/cache/` in your VS directory and r
 
 ## The Extra tab is missing and the version label says plain "v1.22.5".
 
-That means patching failed and the launcher fell back to a vanilla launch. Check `Logs/optimum-launcher.log` in your data path — it records every patch step and the reason for the fallback. Deleting `.optimum/cache/` and relaunching forces a clean re-patch.
+That means patching failed and the launcher stopped before the game started. Check `Logs/optimum-launcher.log` in your data path for `Launch aborted` and the failure reason. Deleting `.optimum/cache/` and relaunching forces a clean re-patch.
