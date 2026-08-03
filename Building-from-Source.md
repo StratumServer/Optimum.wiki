@@ -5,7 +5,7 @@ This page is for **developers** who want to modify Optimum. End users should use
 ## Requirements
 
 - .NET 10 SDK
-- ilspycmd `10.1.0.8386` or `10.1.1.8388`; the build prefers `10.1.1.8388` and rejects unvalidated revisions
+- ilspycmd from `10.1.0.8386` through `10.1.1.8388`, inclusive; the build prefers `10.1.1.8388` and rejects versions outside the range
 - bash (Linux/WSL/Git Bash)
 - python3, git, curl, perl
 
