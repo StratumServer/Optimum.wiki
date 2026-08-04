@@ -82,7 +82,9 @@ You launch Optimum.exe instead of Vintagestory.exe
     → results cached to .optimum/cache/
   → Every other launch: cache validated, game starts instantly
   → VS or Optimum updates: cache auto-invalidates, re-patches next launch
-  → Failure: logs the reason, restores built-in vanilla mods, and exits before the game starts
+  → Failure: prints the failed patch, validation, or preflight check, restores built-in vanilla mods, and exits before game startup
+
+If Optimum stops during patching, assembly validation, or JIT preflight, keep the error output and report it with your Optimum and Vintage Story versions. Do not launch through the Optimum shortcut again until the reported error is resolved. You can still start the original Vintage Story executable yourself because Optimum does not change vanilla files.
 ```
 
 ## Data Path

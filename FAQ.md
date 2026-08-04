@@ -30,7 +30,7 @@ No. The installer builds a separate, self-contained Optimum folder and leaves yo
 
 ## What happens when Vintage Story updates?
 
-The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new VS version changes internals that break the patcher, Optimum records the failure, restores built-in vanilla mods, and exits before the game starts. Check `Logs/optimum-launcher.log` for the reason.
+The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum 0.3.4 supports Vintage Story 1.22.5, not 1.22.6.
 
 ## Does Optimum work on ARM Linux / ARM Windows?
 
@@ -68,6 +68,6 @@ Yes. The source is GPL-3.0 with the Commons Clause. Pull requests are welcome. S
 
 The cached DLL may be stale. Delete `.optimum/cache/` in your VS directory and relaunch — Optimum will re-patch cleanly. If it persists, the Optimum version may be incompatible with your VS version. Check the [Releases](https://github.com/Zaldaryon/Optimum/releases) page for the correct version.
 
-## The Extra tab is missing and the version label says plain "v1.22.5".
+## Why did Optimum stop before starting the game?
 
-That means patching failed and the launcher stopped before the game started. Check `Logs/optimum-launcher.log` in your data path for `Launch aborted` and the failure reason. Deleting `.optimum/cache/` and relaunching forces a clean re-patch.
+Optimum stops when a required patch, assembly validation, or JIT preflight fails. This protects the game from a partial patch set. Check `Logs/optimum-launcher.log` in your data path for `Launch aborted` and the failure reason. Deleting `.optimum/cache/` and relaunching forces a clean re-patch. Keep the complete error output, confirm that you use Vintage Story 1.22.5, and include both versions in a report. Start the original Vintage Story executable directly if you need to play without Optimum.
