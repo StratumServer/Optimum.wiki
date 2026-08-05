@@ -30,7 +30,11 @@ No. The installer builds a separate, self-contained Optimum folder and leaves yo
 
 ## What happens when Vintage Story updates?
 
-The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum 0.3.4 supports Vintage Story 1.22.5, not 1.22.6.
+The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum 0.3.5 supports Vintage Story 1.22.5 (default, fully verified) and 1.22.6 (experimental, see below).
+
+## Does Optimum support Vintage Story 1.22.6?
+
+Experimentally, as of 0.3.5. Anego has not published open source updates for 1.22.6 yet, so Optimum reconstructs the confirmed source changes as patches on top of the pinned 1.22.5 refs instead of building against real upstream source. Install Vintage Story 1.22.6 yourself first. Optimum does not update it for you. Then run the installer against that install; Windows and Linux detect it automatically, macOS asks you to confirm. This path has not been retested on Windows or macOS since the bridge patches landed. See [[Compatibility]].
 
 ## Does Optimum work on ARM Linux / ARM Windows?
 
@@ -70,4 +74,4 @@ The cached DLL may be stale. Delete `.optimum/cache/` in your VS directory and r
 
 ## Why did Optimum stop before starting the game?
 
-Optimum stops when a required patch, assembly validation, or JIT preflight fails. This protects the game from a partial patch set. Check `Logs/optimum-launcher.log` in your data path for `Launch aborted` and the failure reason. Deleting `.optimum/cache/` and relaunching forces a clean re-patch. Keep the complete error output, confirm that you use Vintage Story 1.22.5, and include both versions in a report. Start the original Vintage Story executable directly if you need to play without Optimum.
+Optimum stops when a required patch, assembly validation, or JIT preflight fails. This protects the game from a partial patch set. Check `Logs/optimum-launcher.log` in your data path for `Launch aborted` and the failure reason. Deleting `.optimum/cache/` and relaunching forces a clean re-patch. Keep the complete error output, confirm which Vintage Story version you have installed, and include both versions in a report. Start the original Vintage Story executable directly if you need to play without Optimum.

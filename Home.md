@@ -1,6 +1,6 @@
 # Optimum
 
-Optimum is a performance patch for Vintage Story 1.22.5 that applies engine-level optimizations at launch time. It builds from source against your own Vintage Story installation, never modifies your vanilla files, and caches the patched assemblies for instant subsequent launches.
+Optimum is a performance patch for Vintage Story that applies engine-level optimizations at launch time. It builds from source against your own Vintage Story installation, never modifies your vanilla files, and caches the patched assemblies for instant subsequent launches. Vintage Story 1.22.5 is the default, fully verified target; 1.22.6 is supported experimentally as of 0.3.5. See [[Compatibility]].
 
 ## Quick Start
 

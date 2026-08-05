@@ -13,15 +13,20 @@ When you launch `Optimum.exe` from that folder, it applies the performance patch
 
 The first build downloads the official client (~570MB) and decompiles it. Subsequent builds reuse the cache.
 
+## Vintage Story Version
+
+Optimum targets whichever Vintage Story version it finds installed. Vintage Story 1.22.5 is the default and the fully verified path. Vintage Story 1.22.6 is supported experimentally, ahead of Anego publishing matching open source updates: install Vintage Story 1.22.6 yourself first (Optimum never updates it for you), then run the Optimum installer against that install. The Windows and Linux installers detect the installed version automatically; macOS asks you to confirm it. See [[Compatibility]] for details on what "experimental" means here.
+
 ## Windows (GUI Installer)
 
 1. Clone the repository: `git clone https://github.com/Zaldaryon/Optimum.git`
 2. Open the folder.
 3. Double-click `install-windows.cmd`.
 4. The installer shows a checklist of prerequisites (.NET 10 SDK, Git, ilspycmd, a local Vintage Story install) and offers a Download link for anything missing.
-5. The installer auto-detects your VS installation.
+5. The installer auto-detects your VS installation and builds against whichever supported version (1.22.5 or 1.22.6) it is.
    - If multiple installations are found, pick from the dropdown.
    - If none are found, click Browse to locate your VS folder.
+   - If your install is neither 1.22.5 nor 1.22.6, the status line shows a mismatch and Install stays disabled until you point it at a supported one.
 6. Check/uncheck Desktop shortcut and Start Menu options, and choose where to install the built Optimum folder.
 7. Click **Install**.
 8. Launch via the desktop shortcut, Start Menu, or `Optimum.exe` in the folder you chose.
@@ -38,7 +43,7 @@ Re-run the installer. It detects the existing Optimum version, removes the old f
 ./scripts/install-linux.sh
 ```
 
-The interactive installer shows a ✓/✗ checklist of required tools (.NET 10 SDK, bash, python3, git, curl, perl), offers to install anything missing, auto-detects VS installations (common paths, Steam, Flatpak) and shows a numbered list if multiple are found, asks where to install (default `~/.local/share/optimum`), and creates a `.desktop` menu entry, optionally with a desktop shortcut.
+The interactive installer shows a ✓/✗ checklist of required tools (.NET 10 SDK, bash, python3, git, curl, perl), offers to install anything missing, auto-detects VS installations (common paths, Steam, Flatpak) and shows a numbered list if multiple are found, asks which Vintage Story version to build against (defaults to 1.22.5, offers 1.22.6 when a bridge patch set is available), asks where to install (default `~/.local/share/optimum`), and creates a `.desktop` menu entry, optionally with a desktop shortcut. Pass `--version 1.22.6` to skip the prompt.
 
 Run the game from the menu, or with `~/.local/share/optimum/optimum-launch.sh`.
 

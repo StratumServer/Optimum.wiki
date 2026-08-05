@@ -2,13 +2,15 @@
 
 ## Server Compatibility
 
-Optimum is client-only. It connects to any Vintage Story server running the matching game version (currently 1.22.5). The server does not need any modification. From the server's perspective, Optimum looks like a standard client.
+Optimum is client-only. It connects to any Vintage Story server running a matching game version (1.22.5, or 1.22.6 with the experimental build described below). The server does not need any modification. From the server's perspective, Optimum looks like a standard client.
 
 ## Version Matching
 
-Each Optimum release targets one Vintage Story version. Running Optimum built for 1.22.5 against a 1.22.2 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
+Each Optimum build targets one Vintage Story version. Running Optimum built for 1.22.5 against a 1.22.2 or 1.23.x server will fail at the version handshake, same as vanilla. Check the release notes for the supported version.
 
-When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. If a game update changes an internal API that Optimum patches, the patcher reports the failure, restores built-in vanilla mods, and exits before game startup. Optimum 0.3.4 does not support Vintage Story 1.22.6.
+When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. If a game update changes an internal API that Optimum patches, the patcher reports the failure, restores built-in vanilla mods, and exits before game startup.
+
+Starting with 0.3.5, Vintage Story 1.22.6 is supported experimentally, ahead of Anego publishing matching open source updates for the affected fork repos. Optimum reconstructs the confirmed 1.22.6 source changes as patches on top of the pinned 1.22.5 refs, since the real upstream source is not published yet. This is a stopgap, not a full port: 1.22.5 remains the default and the platform where testing is most thorough. Install Vintage Story 1.22.6 first (Optimum does not update your Vintage Story install), then point the Optimum installer at that version. See [Installation](Installation) for how each platform picks the version.
 
 ## Client Mods
 
