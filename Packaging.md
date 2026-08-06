@@ -47,10 +47,9 @@ Each platform has an installer script that copies the published files into the u
 Releases are source-only — no binary asset is attached, since Vintage Story is proprietary.
 
 1. Build and verify: `make build`, `make test`
-2. Update `docs/patch-shipping-audit-0.3.0.md` if the shipping inventory changed
-3. Tag: `git tag -a v0.3.3 -m "Optimum v0.3.3 for Vintage Story 1.22.5"`
-4. Push: `git push --tags`
-5. `gh release create v0.3.3 --title "v0.3.3" --notes-file RELEASE_NOTES.md`
+2. Tag: `git tag -a v0.3.3 -m "Optimum v0.3.3 for Vintage Story 1.22.5"`
+3. Push: `git push --tags`
+4. `gh release create v0.3.3 --title "v0.3.3" --notes-file RELEASE_NOTES.md`
 
 ## Host x Target Matrix
 
