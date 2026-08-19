@@ -2,7 +2,7 @@
 
 ## Server Compatibility
 
-Optimum is client-only. It connects to any Vintage Story server running a matching game version (1.22.5, 1.22.6, or 1.22.7). The server does not need any modification. From the server's perspective, Optimum looks like a standard client.
+Optimum is client-only. It connects to any Vintage Story server running a matching game version (1.22.7). The server does not need any modification. From the server's perspective, Optimum looks like a standard client.
 
 ## Version Matching
 
