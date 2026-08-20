@@ -10,7 +10,7 @@ Each Optimum build targets one Vintage Story version. Running Optimum built for 
 
 When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. If a game update changes an internal API that Optimum patches, the patcher reports the failure, restores built-in vanilla mods, and exits before game startup.
 
-Starting with 0.3.6, Vintage Story 1.22.7 is the default target. Optimum reconstructs internal changes as patches on top of pinned open-source refs. Install Vintage Story 1.22.7 first (Optimum does not update your Vintage Story install), then point the Optimum installer at that version. See [Installation](Installation) for how each platform picks the version.
+Optimum 0.3.13 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first (Optimum does not update your Vintage Story install), then point the Optimum installer at that version. See [Installation](Installation) for each platform's setup.
 
 ## Client Mods
 
@@ -20,6 +20,7 @@ Mods that may conflict:
 
 - Mods using Harmony to patch the same methods Optimum transplants via Cecil. The patched DLL already contains the optimization, so a Harmony patch targeting the same code path may hit unexpected IL.
 - Mods that hook into entity rendering internals (custom renderers, shader injection).
+- Mods that replace engine shader files or patch shader loading.
 - Mods that replace the frame-limiting or game-loop logic.
 
 If a mod causes problems, disable it and test. Most issues are detectable at startup (crash or log error on method resolution).
@@ -29,6 +30,9 @@ If a mod causes problems, disable it and test. Most issues are detectable at sta
 | Mod | Status | Notes |
 |-----|--------|-------|
 | OptiTime | **Overlaps** | Optimum is the successor. Disable OptiTime. |
+| SheyderMod | **Requires testing** | Replaces engine shader files and patches shader loading. Optimum records the ownership conflict and disables affected optional shader features, but the combined render stack still needs a visual test. |
+| Salty's Immersive Light | Requires testing | Changes client lighting data without replacing a shader file. Test lighting and shadow output with the current release. |
+| Natural Foliage | Compatible | Texture-only package in the audited release. It does not replace an Optimum shader file. |
 | TerraTag | Compatible | Map overlay labels render correctly. Seam-fix and mipmap patches work since 0.3.6. |
 | Coria Ender Shaders | **Incompatible** | Patches the same OIT render stage Optimum guards. Crashes with `NullReferenceException` in `BeforeOIT.OnRenderFrame`. Use Ancestral Bliss or Sheyder instead. |
 | Eco Machina | Compatible | Optimum preserves IL slot layout in `CalculateVisibleFaces` |

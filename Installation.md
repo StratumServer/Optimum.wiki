@@ -1,6 +1,6 @@
 # Installation
 
-Optimum is distributed as source, because Vintage Story is proprietary — no game binaries are stored in this repository or produced by CI. The installer builds Optimum against your own Vintage Story installation and produces a self-contained Optimum folder. Your original Vintage Story install is never modified.
+Optimum is distributed as source, because Vintage Story is proprietary. No game binaries are stored in this repository or produced by CI. The installer builds Optimum against your own Vintage Story installation and produces a self-contained Optimum folder. Your original Vintage Story install is never modified.
 
 When you launch `Optimum.exe` from that folder, it applies the performance patches to copies of the game's assemblies on first run, and caches the result for instant launches thereafter. Vanilla assemblies on disk are never written.
 
@@ -15,7 +15,7 @@ The first build downloads the official client (~570MB) and decompiles it. Subseq
 
 ## Vintage Story Version
 
-Optimum targets whichever Vintage Story version it finds installed. Vintage Story 1.22.5 is the default and the fully verified path. Vintage Story 1.22.6 is supported experimentally, ahead of Anego publishing matching open source updates: install Vintage Story 1.22.6 yourself first (Optimum never updates it for you), then run the Optimum installer against that install. The Windows and Linux installers detect the installed version automatically; macOS asks you to confirm it. See [[Compatibility]] for details on what "experimental" means here.
+Optimum v0.3.13 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first. Optimum never updates the game installation. See [[Compatibility]] for details.
 
 ## Windows (GUI Installer)
 
@@ -23,11 +23,14 @@ Optimum targets whichever Vintage Story version it finds installed. Vintage Stor
 2. Open the folder.
 3. Double-click `install-windows.cmd`.
 4. The installer shows a checklist of prerequisites (.NET 10 SDK, Git, ilspycmd, a local Vintage Story install) and offers a Download link for anything missing.
-5. The installer auto-detects your VS installation and builds against whichever supported version (1.22.5 or 1.22.6) it is.
+5. The installer auto-detects your VS installation and builds against Vintage Story 1.22.7.
    - If multiple installations are found, pick from the dropdown.
    - If none are found, click Browse to locate your VS folder.
-   - If your install is neither 1.22.5 nor 1.22.6, the status line shows a mismatch and Install stays disabled until you point it at a supported one.
-6. Check/uncheck Desktop shortcut and Start Menu options, and choose where to install the built Optimum folder.
+   - If the selected install does not contain 1.22.7, the status line shows a mismatch and Install stays disabled until you select a supported install.
+6. Check or uncheck Desktop shortcut and Start Menu options, choose the Optimum install folder, and choose a separate data folder when needed.
+   - Install and data folders may sit on different drives.
+   - Choose subdirectories instead of drive roots.
+   - Keep both folders outside the Vintage Story folder and the extracted Optimum workspace.
 7. Click **Install**.
 8. Launch via the desktop shortcut, Start Menu, or `Optimum.exe` in the folder you chose.
 
@@ -43,7 +46,7 @@ Re-run the installer. It detects the existing Optimum version, removes the old f
 ./scripts/install-linux.sh
 ```
 
-The interactive installer shows a ✓/✗ checklist of required tools (.NET 10 SDK, bash, python3, git, curl, perl), offers to install anything missing, auto-detects VS installations (common paths, Steam, Flatpak) and shows a numbered list if multiple are found, asks which Vintage Story version to build against (defaults to 1.22.5, offers 1.22.6 when a bridge patch set is available), asks where to install (default `~/.local/share/optimum`), and creates a `.desktop` menu entry, optionally with a desktop shortcut. Pass `--version 1.22.6` to skip the prompt.
+The interactive installer shows a ✓/✗ checklist of required tools (.NET 10 SDK, bash, python3, git, curl, perl), offers to install anything missing, auto-detects VS installations (common paths, Steam, Flatpak) and shows a numbered list if multiple are found, confirms Vintage Story 1.22.7, asks where to install (default `~/.local/share/optimum`), and creates a `.desktop` menu entry, optionally with a desktop shortcut.
 
 Run the game from the menu, or with `~/.local/share/optimum/optimum-launch.sh`.
 
@@ -96,9 +99,13 @@ If Optimum stops during patching, assembly validation, or JIT preflight, keep th
 
 Optimum uses your standard Vintage Story data path. Your worlds, servers, settings, and mods carry over with zero migration. To use a separate data path, pass `--dataPath "/path/to/data"` to Optimum.exe.
 
+The Windows installer accepts an install folder and a data folder on different drives. It rejects drive roots, paths inside the Vintage Story folder, paths inside the extracted Optimum workspace, and overlapping install and data folders before it starts the build. It checks write access before decompilation.
+
+At launch, Optimum scans mod folders and archives for shader paths and render-hook indicators. The report lives at `.optimum/shader-compatibility.json`. Optimum disables optional features that could collide with an installed shader package and keeps vanilla behavior when the scan fails. The scanner does not load mod assemblies or replace third-party shaders.
+
 ## This is Not a Mod
 
-Optimum is not a .dll you drop into the Mods folder. It's a launcher that applies engine-level optimizations before the game starts. It's fully compatible with all mods — they load normally on top of the optimized engine.
+Optimum is not a .dll you drop into the Mods folder. It is a launcher that applies engine-level optimizations before the game starts. Most standard client mods load normally. Shader replacement and render-hook mods need a compatibility test because they can own the same engine paths.
 
 ## Files Installed
 

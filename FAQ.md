@@ -10,7 +10,7 @@ No. Optimum is client-only and works with any server running the matching Vintag
 
 ## Do I need to build from source?
 
-Yes, but the installer does it for you. Vintage Story is proprietary, so Optimum cannot legally ship game binaries — releases are source-only. Clone the repository and run the installer for your platform; it checks prerequisites, downloads and decompiles the official client, applies the patches, compiles, and installs the result. You need the .NET 10 SDK, Git, and an existing Vintage Story install. See [[Installation]].
+Yes, but the installer does it for you. Vintage Story is proprietary, so Optimum cannot legally ship game binaries. Releases are source-only. Clone the repository and run the installer for your platform; it checks prerequisites, downloads and decompiles the official client, applies the patches, compiles, and installs the result. You need the .NET 10 SDK, Git, and an existing Vintage Story 1.22.7 install. See [[Installation]].
 
 ## Will I get banned for using Optimum?
 
@@ -18,7 +18,7 @@ Optimum does not give gameplay advantages. It renders the same world the same wa
 
 ## Can I use my existing worlds?
 
-Yes. Optimum uses the same data folder as vanilla. Your worlds, servers, settings, and mods carry over with zero migration. You can switch between Optimum and vanilla on the same world.
+Yes. Optimum uses the same data folder as vanilla. Your worlds, servers, settings, and mods carry over with zero migration. You can switch between Optimum and vanilla on the same world. Windows can store the Optimum install and data folders on different drives, but both must use subdirectories outside the Vintage Story folder and the Optimum workspace.
 
 ## How do I use a separate data folder?
 
@@ -30,11 +30,11 @@ No. The installer builds a separate, self-contained Optimum folder and leaves yo
 
 ## What happens when Vintage Story updates?
 
-The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum 0.3.5 supports Vintage Story 1.22.5 (default, fully verified) and 1.22.6 (experimental, see below).
+The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum 0.3.13 supports Vintage Story 1.22.7.
 
-## Does Optimum support Vintage Story 1.22.6?
+## Does Optimum support shader mods?
 
-Experimentally, as of 0.3.5. Anego has not published open source updates for 1.22.6 yet, so Optimum reconstructs the confirmed source changes as patches on top of the pinned 1.22.5 refs instead of building against real upstream source. Install Vintage Story 1.22.6 yourself first. Optimum does not update it for you. Then run the installer against that install; Windows and Linux detect it automatically, macOS asks you to confirm. This path has not been retested on Windows or macOS since the bridge patches landed. See [[Compatibility]].
+Optimum scans mod folders and archives before cache validation and writes `.optimum/shader-compatibility.json`. It disables optional features that share shader or render-hook surfaces with an installed package. The scanner does not load mod assemblies or replace third-party shaders. Packages that replace the same engine shaders still need a visual test. See [[Compatibility]].
 
 ## Does Optimum work on ARM Linux / ARM Windows?
 

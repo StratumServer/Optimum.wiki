@@ -47,9 +47,10 @@ Each platform has an installer script that copies the published files into the u
 Releases are source-only — no binary asset is attached, since Vintage Story is proprietary.
 
 1. Build and verify: `make build`, `make test`
-2. Tag: `git tag -a v0.3.3 -m "Optimum v0.3.3 for Vintage Story 1.22.5"`
-3. Push: `git push --tags`
-4. `gh release create v0.3.3 --title "v0.3.3" --notes-file RELEASE_NOTES.md`
+2. Create a signed commit: `git commit -S -m "🔖 v0.3.13"`
+3. Create a signed tag: `git tag -s v0.3.13 -m "Optimum v0.3.13"`
+4. Push the branch and tag: `git push origin main v0.3.13`
+5. Publish the source-only release: `gh release create v0.3.13 --title "v0.3.13" --notes-file RELEASE_NOTES.md`
 
 ## Host x Target Matrix
 
