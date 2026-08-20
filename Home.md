@@ -19,6 +19,7 @@ First launch applies patches to four assemblies while a splash screen shows prog
 - [[FAQ]]: frequently asked questions
 - [[Building from Source]]: for developers who want to modify Optimum
 - [[Packaging]]: creating distribution packages
+- [[optimum-0.3.12-release-notes]]: v0.3.12, fix the from-source Windows install
 - [[optimum-0.3.10-release-notes]]: v0.3.10, fix build failures and version string
 - [[optimum-0.3.6-release-notes]]: v0.3.6, community bug fixes, type forwards, OIT rebuild
 - [[optimum-0.3.3-release-notes]]: v0.3.3, crash recovery and validation
