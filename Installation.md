@@ -123,7 +123,8 @@ The install folder is a complete, self-contained copy of the game plus:
 | `.optimum/donors/` | Donor assemblies: `VintagestoryLib.Donor.dll`, `VintagestoryAPI.Contracts.dll`, `VSEssentials.Donor.dll`, `VSSurvivalMod.Donor.dll` |
 | `.optimum/vanilla/Mods/` | Pristine copies of `VSEssentials.dll` and `VSSurvivalMod.dll` used as patch input |
 | `.optimum/cache/` | Cached patched assemblies (auto-generated) |
-| `.optimum/optimum.json` | Your Optimum settings |
 | `Logs/optimum-launcher.log` | Launcher and patcher diagnostics, rewritten each run |
+
+Your Optimum settings live outside this folder, in `ModConfig/optimum.json` under your Vintage Story data path.
 
 Optimized shaders and the Optimum language strings are overlaid into `assets/game/shaders/` and `assets/game/lang/` in this folder. Your original Vintage Story installation is not touched.

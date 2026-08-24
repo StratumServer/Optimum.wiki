@@ -51,7 +51,7 @@ Other players cannot tell you're using Optimum. No protocol changes, no gameplay
 
 ## Failed Patch Checks
 
-If a required patch, assembly validation, or JIT preflight fails, Optimum prints an error and exits. The launcher invalidates incomplete cache data, restores built-in vanilla mods, records `Launch aborted` in `Logs/optimum-launcher.log`, and returns a nonzero exit code. It does not launch `Vintagestory.exe` as a fallback. Your data path, worlds, and account remain intact. Optimum stores its settings in `.optimum/optimum.json`, which vanilla ignores. Launch `Vintagestory.exe` yourself when you need an independent vanilla run.
+If a required patch, assembly validation, or JIT preflight fails, Optimum prints an error and exits. The launcher invalidates incomplete cache data, restores built-in vanilla mods, records `Launch aborted` in `Logs/optimum-launcher.log`, and returns a nonzero exit code. It does not launch `Vintagestory.exe` as a fallback. Your data path, worlds, and account remain intact. Optimum stores its settings in `ModConfig/optimum.json` in your data path, which vanilla ignores. Launch `Vintagestory.exe` yourself when you need an independent vanilla run.
 
 ## Vanilla Files
 

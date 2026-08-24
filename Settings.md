@@ -71,11 +71,11 @@ Additional commands:
 
 ## Persistence
 
-Settings persist to `.optimum/optimum.json` in your VS data path. Each toggle, slider and dropdown writes on change. Removing Optimum and reverting to vanilla ignores this file.
+Settings persist to `ModConfig/optimum.json` in your VS data path. Each toggle, slider and dropdown writes on change. Removing Optimum and reverting to vanilla ignores this file. The client reads the file once at startup, so a full restart is required after editing it.
 
 ## Config-file-only settings
 
-A few options have no Extra-tab control and are edited directly in `.optimum/optimum.json`:
+A few options have no Extra-tab control and are edited directly in `ModConfig/optimum.json`:
 
 | Key | Default | What it does |
 |---|---|---|
@@ -87,5 +87,11 @@ A few options have no Extra-tab control and are edited directly in `.optimum/opt
 | `EntityOutfitShapeCache` | `false` | Reuses the assembled gear shape and resolved textures for an outfit combination already built once |
 | `EntityOutfitAnimatorCache` | `false` | Reuses the built animator (pose graph) across entities sharing an outfit combination |
 | `EntityOutfitTexturePrewarm` | `false` | Inserts every outfit variant's textures into the atlas during the loading screen instead of on first encounter mid-gameplay |
+| `ChunkReadPoolEnabled` | `true` | Enables the parallel read-only SQLite connection pool for chunk column loading |
+| `ChunkReadPoolWorkers` | `4` | Number of read-only connections in the chunk read pool (clamped 1-8) |
+| `ChunkDeserializeParallel` | `true` | Parallelizes chunk deserialization after the pool fetches raw bytes |
+| `ChunkDeserializeParallelMinY` | `4` | Minimum map height before parallel deserialization kicks in |
+
+The four `Chunk*` settings are the ones the current world-generation troubleshooting guidance asks you to change when terrain generates incorrectly or slowly; test one change at a time with a full client restart between runs.
 
 The four `EntityOutfit*`/`EntityTesselation*` settings target the trader/villager re-tesselation stutter (50-230ms single-frame spikes when several dressed NPCs load in at once, e.g. a caravan arriving) and default off pending broader gameplay testing. See [Features](Features.md#rendering) for the full explanation.
