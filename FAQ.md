@@ -30,7 +30,7 @@ No. The installer builds a separate, self-contained Optimum folder and leaves yo
 
 ## What happens when Vintage Story updates?
 
-The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum 0.3.13 supports Vintage Story 1.22.7.
+The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum 0.3.14 supports Vintage Story 1.22.7.
 
 ## Does Optimum support shader mods?
 
@@ -66,11 +66,11 @@ Click Browse and manually select the folder containing `Vintagestory.exe`. On Li
 
 ## Can I contribute?
 
-Yes. The source is GPL-3.0 with the Commons Clause. Pull requests are welcome. See [[Building from Source]] and [CONTRIBUTING.md](https://github.com/Zaldaryon/Optimum/blob/main/CONTRIBUTING.md).
+Yes. The source is GPL-3.0 with the Commons Clause. Pull requests are welcome. See [[Building from Source]] and [CONTRIBUTING.md](https://github.com/StratumServer/Optimum/blob/main/CONTRIBUTING.md).
 
 ## I got a crash at startup with "Field not found" or "Method not found".
 
-The cached DLL may be stale. Delete `.optimum/cache/` in your VS directory and relaunch — Optimum will re-patch cleanly. If it persists, the Optimum version may be incompatible with your VS version. Check the [Releases](https://github.com/Zaldaryon/Optimum/releases) page for the correct version.
+The cached DLL may be stale. Delete `.optimum/cache/` in your VS directory and relaunch. Optimum will re-patch cleanly. If it persists, the Optimum version may be incompatible with your VS version. Check the [Releases](https://github.com/StratumServer/Optimum/releases) page for the correct version.
 
 ## Why did Optimum stop before starting the game?
 

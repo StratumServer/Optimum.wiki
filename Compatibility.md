@@ -10,7 +10,7 @@ Each Optimum build targets one Vintage Story version. Running Optimum built for 
 
 When Vintage Story updates, Optimum's cache auto-invalidates on the next launch and re-patches against the new DLLs. If a game update changes an internal API that Optimum patches, the patcher reports the failure, restores built-in vanilla mods, and exits before game startup.
 
-Optimum 0.3.13 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first (Optimum does not update your Vintage Story install), then point the Optimum installer at that version. See [Installation](Installation) for each platform's setup.
+Optimum 0.3.14 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first (Optimum does not update your Vintage Story install), then point the Optimum installer at that version. See [Installation](Installation) for each platform's setup.
 
 ## Client Mods
 

@@ -9,17 +9,40 @@ When you launch `Optimum.exe` from that folder, it applies the performance patch
 - A working [Vintage Story](https://www.vintagestory.at) installation (used as the decompile and packaging source)
 - .NET 10 SDK
 - Git
-- Windows: PowerShell 5.1+ · Linux/macOS: bash, python3, curl, perl
+- Windows: PowerShell 5.1+ (only for the `install-windows.cmd` script path) · Linux/macOS: bash, python3, curl, perl
 
 The first build downloads the official client (~570MB) and decompiles it. Subsequent builds reuse the cache.
 
 ## Vintage Story Version
 
-Optimum v0.3.13 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first. Optimum never updates the game installation. See [[Compatibility]] for details.
+Optimum v0.3.14 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first. Optimum never updates the game installation. See [[Compatibility]] for details.
 
-## Windows (GUI Installer)
+## Cross-platform installer
 
-1. Clone the repository: `git clone https://github.com/Zaldaryon/Optimum.git`
+`Optimum.Installer` is an Avalonia wizard for Windows, Linux, and macOS. It checks and acquires the prerequisites, downloads and decompiles the client, builds the patched runtime, and installs it, with a live progress log and a rollback on failure. It does not need an existing checkout: it clones the matching Optimum source into your user cache before the build.
+
+```bash
+git clone https://github.com/StratumServer/Optimum.git
+cd Optimum
+dotnet run --project Optimum.Installer -c Release
+```
+
+`Optimum.Cli` is the same engine without a window, for scripting and CI:
+
+```bash
+optimum preflight --json
+optimum build --acknowledge-decompile --acquire-source --output /abs/out
+optimum install --package /abs/out/Optimum-v* --install-dir ~/.local/share/optimum
+optimum uninstall --install-dir ~/.local/share/optimum
+```
+
+The `release-installer.yml` workflow packs the Windows and Linux builds with Velopack, so an installed copy updates itself. Release assets follow the `Optimum-v<version>-<rid>-Installer.<ext>` pattern (`Optimum-v0.3.14-win-x64-Setup.exe` plus a portable zip, `Optimum-v0.3.14-linux-x64-Installer.AppImage`). The macOS builds are archival only. Nothing is code-signed yet, so Windows SmartScreen and macOS Gatekeeper warn on first run.
+
+The sections below are the per-platform scripts. They still work.
+
+## Windows (script)
+
+1. Clone the repository: `git clone https://github.com/StratumServer/Optimum.git`
 2. Open the folder.
 3. Double-click `install-windows.cmd`.
 4. The installer shows a checklist of prerequisites (.NET 10 SDK, Git, ilspycmd, a local Vintage Story install) and offers a Download link for anything missing.
@@ -57,7 +80,7 @@ Re-run the same script. It detects the existing version and upgrades in-place.
 ## macOS
 
 ```bash
-git clone https://github.com/Zaldaryon/Optimum.git
+git clone https://github.com/StratumServer/Optimum.git
 cd Optimum
 make build
 ./scripts/package-macos.sh --arch arm64        # Apple Silicon .dmg

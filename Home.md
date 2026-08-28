@@ -5,7 +5,7 @@ Optimum is a performance patch for Vintage Story that applies engine-level optim
 ## Quick Start
 
 1. Clone the repository (releases are source-only, Vintage Story is proprietary)
-2. Run the installer for your platform (`install-windows.cmd` or `./scripts/install-linux.sh`)
+2. Run the cross-platform installer (`dotnet run --project Optimum.Installer -c Release`) or a per-platform script (`install-windows.cmd`, `./scripts/install-linux.sh`)
 3. Launch Optimum from the shortcut the installer creates
 
 First launch applies patches to four assemblies while a splash screen shows progress. Every launch after that is instant.

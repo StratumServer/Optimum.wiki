@@ -12,7 +12,7 @@ This page is for **developers** who want to modify Optimum. End users should use
 ## Quick Start (Linux / WSL / Git Bash)
 
 ```bash
-git clone https://github.com/Zaldaryon/Optimum.git
+git clone https://github.com/StratumServer/Optimum.git
 cd Optimum
 make build    # downloads ~570MB client, decompiles, clones forks, patches, compiles
 make test     # runs the Optimum.Tests and Optimum.Launcher.Tests suites (400+ cases)
@@ -24,7 +24,7 @@ The first `make build` takes 2-5 minutes depending on download speed. Subsequent
 ## Quick Start (Windows PowerShell)
 
 ```powershell
-git clone https://github.com/Zaldaryon/Optimum.git
+git clone https://github.com/StratumServer/Optimum.git
 cd Optimum
 .\scripts\bootstrap.ps1
 dotnet build VintageStory.slnx -c Release
