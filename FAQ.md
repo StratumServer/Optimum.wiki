@@ -14,7 +14,7 @@ No. Download the prebuilt platform installer from the [v0.3.18 release](https://
 
 ## Will I get banned for using Optimum?
 
-Optimum does not give gameplay advantages. It renders the same world the same way, faster. Server admins cannot detect it because it does not modify network behavior. Check your server's rules if unsure; some servers have blanket "no modified clients" policies.
+Optimum changes client rendering and engine execution, but it does not change server-side gameplay or the network protocol. Some visual settings trade detail for performance. Check your server's rules, since some servers prohibit modified clients.
 
 ## Can I use my existing worlds?
 
