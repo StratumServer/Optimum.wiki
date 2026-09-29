@@ -1,6 +1,6 @@
 # Features
 
-Every optimization that ships in Optimum v0.3.3. Each one produces identical gameplay to vanilla. The only observable difference is higher and steadier FPS.
+This page describes the optimizations shipped in Optimum v0.3.18. Results depend on hardware and scene complexity. Settings such as render scale and distant-geometry gates can trade visual detail for lower workload; read each setting's description before changing it.
 
 Optimum patches copies of your game's assemblies at launch. An optimization reaches the game only when a Cecil target, an API rule, or a runtime donor manifest owns it.
 
@@ -52,6 +52,10 @@ Together, measured via `.optimum stutterwatch`, these reduced per-call cost from
 
 **Water Foam Grid Reduction.** Foam edge detection on water and lava surfaces uses a depth comparison grid. Vanilla samples a 5x5 area (25 depth reads per water fragment). Optimum shrinks this to 3x3 (9 reads). The foam edge is slightly sharper but visually indistinguishable in motion. In scenes with significant water coverage (ocean biomes, rivers), this saves millions of texture reads per frame.
 
+## Chunk Streaming
+
+**Adaptive Chunk Inflow Radius.** Optimum samples the integrated server's pending chunk-column queue and uses a smoothed queue depth with high and low thresholds to reduce the effective radius under pressure, then restore it as the queue drains. The controller never changes the saved maximum radius. When Komet reports that its adaptive chunk-inflow feature is active, Optimum yields this controller through the `vsmod-interop/1` protocol. The `AdaptiveRadius`, `AdaptiveRadiusFloor`, `AdaptiveRadiusHighThreshold`, and `AdaptiveRadiusLowThreshold` settings are in `ModConfig/optimum.json`.
+
 ## Entity and Physics
 
 **Repulsion Distance Gate.** Client-side entity repulsion physics (the force that prevents entities from overlapping) skips entities beyond a configurable range (default 64 blocks). Repulsion at that distance has zero visual impact because the entities are too small to see overlap. The distance slider in settings controls the threshold. Togglable.
@@ -101,7 +105,7 @@ Version 0.2.4 shipped SSAO and bloom blur shaders (`bilateralblur`, `blur`) that
 
 **SVG Asset Reload.** Mods that hold `IAsset` references from `GetMany(loadAsset: false)` and draw them after `OnAllAssetsLoadedAndClientJoined` unloads the textures category (waypoint icon packs drawing `wp*` CustomIcons) crash with `ArgumentNullException` in vanilla. Optimum reloads the asset from its Origin before the throw path, keeping icons drawing at the cost of a few KB per SVG. If the reload fails, the vanilla throw still fires.
 
-**Chiseled Block Shadow LOD.** The distant full-cube chisel proxy was reaching the shadow depth map at any range, so chiseled blocks cast full-block shadows even right next to the camera, and the frustum bridge returned one visibility answer for both chisel LOD levels — drawing both meshes at once up close and neither past the threshold. Fixed in 0.3.0 with a dedicated shadow-pass hook and per-LOD branching.
+**Chiseled Block Shadow LOD.** The distant full-cube chisel proxy was reaching the shadow depth map at any range, so chiseled blocks cast full-block shadows even right next to the camera, and the frustum bridge returned one visibility answer for both chisel LOD levels, which drew both meshes at once up close and neither past the threshold. Fixed in 0.3.0 with a dedicated shadow-pass hook and per-LOD branching.
 
 **#9718: Crucible Black Above 900°C.** `CrucibleInFirepitRenderer` added incandescence colour into `RgbaLightIn`, saturating the light vector past 1.0, which some Nvidia drivers render as black. Glow now goes through the dedicated `RgbaGlowIn` uniform, matching the forge renderer.
 

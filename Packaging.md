@@ -1,80 +1,70 @@
 # Packaging
 
-This page is for **developers** building release packages. End users just run the installer (see [[Installation]]).
+This page is for developers building Optimum packages. Players can download installers from the [v0.3.18 release](https://github.com/StratumServer/Optimum/releases/tag/v0.3.18) and follow [[Installation]].
 
-## What a Release Package Contains
+## Optimum Game Package
 
-A release package is a self-contained Optimum folder: a fresh copy of a local Vintage Story installation, with the launcher, the Cecil patcher, the runtime donors and the optimized asset overlay added. The engine and built-in mods in that copy stay vanilla — the launcher patches copies of them at startup.
+A full local Optimum install is a separate copy of Vintage Story with the Optimum launcher, Cecil patcher, runtime donors, shaders, and language files. The original game installation stays unchanged. The bootstrap obtains the licensed client locally; packages do not include a complete Vintage Story client or game assets.
 
 | Component | Purpose |
-|------|---------|
-| Copy of the vanilla install | The game itself, left unmodified |
-| `Optimum.exe` / `Optimum.dll` | Launcher: cache validation, splash screen, assembly loading |
-| `Optimum.Patcher.dll` + `Mono.Cecil*.dll` | Cecil patcher (transplant, injection, IL hooks) |
-| `Optimum.Api.Contracts.dll` / `Optimum.GameContent.dll` | Optimum bridge and runtime mod system |
-| `runtimes/<rid>/native/` | GLFW and Skia natives for the splash screen |
-| `.optimum/donors/` | `VintagestoryLib.Donor.dll`, `VintagestoryAPI.Contracts.dll`, `VSEssentials.Donor.dll`, `VSSurvivalMod.Donor.dll` |
-| `.optimum/vanilla/Mods/` | Pristine `VSEssentials.dll` / `VSSurvivalMod.dll` as patch input |
-| `assets/game/shaders/`, `assets/game/lang/` | Optimized shader and Optimum language overlay |
+|---|---|
+| Copy of the local Vintage Story install | Runtime files used by Optimum, left unchanged on disk |
+| `Optimum.exe` and `Optimum.dll` | Launcher, cache validation, and assembly loading |
+| `Optimum.Patcher.dll` and `Mono.Cecil*.dll` | Cecil transplant, injection, and IL hooks |
+| `Optimum.Api.Contracts.dll` and `Optimum.GameContent.dll` | Runtime bridge and commands |
+| `.optimum/donors/` | Optimum-built donor assemblies |
+| `assets/game/shaders/` and `assets/game/lang/` | Optimum shader and language overlays |
 
-## Building a Release
+## Package Commands
 
 ```bash
-make build              # bootstrap + compile donors and launcher
-make package            # all targets this host can produce
-make package-linux      # tar.gz
-make package-appimage   # single .AppImage executable
-make package-macos      # .dmg (ARCH=arm64 or x64)
-make package-win        # Windows folder + zip (native Windows or WSL)
+make build
+make package                  # all targets this host can produce
+make package-linux            # Linux tar.gz
+make package-appimage         # Linux AppImage
+make package-macos ARCH=arm64 # macOS package
+make package-win              # Windows folder and portable zip
+make package-overlay          # platform patch archive and manifest
 ```
 
-On Windows, `scripts/package.ps1` is the authoritative script: it resolves a local Vintage Story install, runs `prepare-runtime-donors.ps1`, stages the copy, installs the launcher/patcher/donors, and overlays shaders and lang strings.
+The native package scripts are `scripts/package-linux.sh`, `scripts/package-macos.sh`, and `scripts/package.ps1`. `scripts/package-overlay.sh` builds a standalone overlay archive for RiftLauncher and rejects a target RID that does not match the host CLI executable.
 
-## Platform Installer Scripts
+## Release Assets
 
-The original per-platform scripts copy the published files into the user's VS directory. The maintained path is the `Optimum.Installer` wizard and `Optimum.Cli` (see below).
+Publishing a GitHub release triggers `release-installer.yml` and `release-overlay.yml`. The release tag must match `VERSION`. The installer workflow builds platform packages, and the overlay workflow downloads the official Vintage Story client archive on native Linux and Windows runners, bootstraps Optimum, validates patches and shaders, prepares runtime donors, packages overlays, and attaches them to that release.
 
-| Script | Platform |
-|--------|----------|
-| `scripts/install-windows.ps1` | Windows (PowerShell panel, Programs & Features) |
-| `scripts/install-linux.sh` | Linux (interactive terminal) |
-| `scripts/install-macos.sh` | macOS (interactive terminal) |
-| `scripts/uninstall.sh` | Linux/macOS removal |
-| `scripts/uninstall.ps1` | Windows removal |
+| Platform | Installer assets |
+|---|---|
+| Windows x64 | `Optimum-v<version>-win-x64-Setup.exe` and `Optimum-v<version>-win-x64-Installer-Portable.zip` |
+| Linux x64 | `Optimum-v<version>-linux-x64-Installer.AppImage`, `.deb`, and `.rpm` |
+| macOS Apple Silicon | `Optimum-v<version>-osx-arm64-Installer.pkg` and `-Installer-Portable.zip` |
+| macOS Intel | `Optimum-v<version>-osx-x64-Installer.pkg` and `-Installer-Portable.zip` |
 
-## Installer Packaging
+| RiftLauncher overlay | Manifest |
+|---|---|
+| `Optimum-v<version>-linux-x64-overlay.tar.gz` | `optimum-manifest-linux-x64.json` |
+| `Optimum-v<version>-win-x64-overlay.tar.gz` | `optimum-manifest-win-x64.json` |
 
-`Optimum.Installer` (the Avalonia wizard) and `Optimum.Cli` are packaged separately from the game folder above.
+Each manifest names its matching RID, Optimum version, supported Vintage Story version, archive size and SHA-256, and hashes of the staged files. RiftLauncher PR #559 proposes host-platform manifest selection and archive validation for these assets. Until that change is merged, use the overlays directly only with a consumer that supports the per-RID manifests. See [[Compatibility]] and [[optimum-0.3.18-release-notes]].
 
-- `ci-installer.yml` builds and tests `Optimum.Installer.slnf` on every push that touches the installer projects, plus a Velopack pack smoke test.
-- `release-installer.yml` is `workflow_dispatch`. It packs self-contained `win-x64` and `linux-x64` builds with Velopack (an installed copy then updates itself), builds `osx-arm64` and `osx-x64` for archival, and renames the user-facing assets to `Optimum-v<version>-<rid>-Installer.<ext>`:
+The release also includes Velopack update packages and feeds. Windows installers are not code-signed with an EV certificate, and macOS packages are not notarized, so SmartScreen or Gatekeeper may warn.
 
-| RID | Assets |
-|-----|--------|
-| win-x64 | `Optimum-v<version>-win-x64-Setup.exe`, `Optimum-v<version>-win-x64-Installer-Portable.zip` |
-| linux-x64 | `Optimum-v<version>-linux-x64-Installer.AppImage` |
-| osx-arm64 / osx-x64 | `Optimum-v<version>-osx-<arch>-Installer.pkg`, `-Installer-Portable.zip` (built, not published) |
+## GitHub Release Process
 
-The `.nupkg` update payloads and the `releases.<channel>.json` feed keep their Velopack names. Nothing is code-signed yet, so the Windows `Setup.exe` trips SmartScreen and the macOS `.pkg` trips Gatekeeper.
+1. Update `VERSION`, `OptimumConfig.Version`, package examples, and release notes together.
+2. Run `make check`, `make build`, `make check-patches`, `make check-shaders`, and the five release test projects.
+3. Commit the focused changes, open a pull request to `main`, and integrate the reviewed release commit.
+4. Create and publish a GitHub release named `v<version>` from the merged `main` commit. The release tag must match the value in `VERSION`.
+5. Confirm both release workflows pass and verify the installer packages, overlay archives, and per-RID manifests on the release page.
 
-## GitHub Release Workflow
+The published event builds and uploads the release assets. Do not publish a release before the version change is merged.
 
-Releases are source-only — no binary asset is attached, since Vintage Story is proprietary.
+## Host and Target Support
 
-1. Build and verify: `make build`, `make test`
-2. Create a signed commit: `git commit -S -m "🔖 v0.3.14"`
-3. Create a signed tag: `git tag -s v0.3.14 -m "Optimum v0.3.14"`
-4. Push the branch and tag: `git push origin main v0.3.14`
-5. Publish the source-only release: `gh release create v0.3.14 --title "v0.3.14" --notes-file RELEASE_NOTES.md`
-
-## Host x Target Matrix
-
-| Produce ↓ \ on → | Linux host | macOS host | Windows host |
+| Package target | Linux host | macOS host | Windows host |
 |---|---|---|---|
-| **linux-x64** | ✅ tar.gz / AppImage | ✅ tar.gz | ✅ tar.gz |
-| **osx-x64 / osx-arm64** | ✅ unsigned .dmg | ✅ signed .dmg (hdiutil) | ⚠️ .tar.gz fallback |
-| **win-x64** | ✅ WSL, or prefilled official cache | ⚠️ prefilled official cache | ✅ native |
+| linux-x64 | Supported | Supported | Supported |
+| osx-x64 and osx-arm64 | Unsigned package path | Native package path | Archive fallback |
+| win-x64 | Requires WSL or a prepared client cache | Requires a prepared client cache | Native package path |
 
-The .dmg files built on Linux are unsigned; macOS Gatekeeper shows a warning on first open, so users right-click > Open to accept. For a notarizable .dmg, build on macOS with an Apple Developer certificate.
-
-**ARM note.** Vintage Story ships native ARM clients only for macOS (`osx-arm64`). Linux and Windows have no native ARM client; those packages are x64-only and run on ARM hardware via emulation.
+Vintage Story has native ARM client support on macOS. Linux and Windows packages target x64 and run on ARM hardware through emulation.

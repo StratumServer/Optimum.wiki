@@ -1,18 +1,19 @@
 # Optimum
 
-Optimum is a performance patch for Vintage Story that applies engine-level optimizations at launch time. It builds from source against your own Vintage Story installation, never modifies your vanilla files, and caches the patched assemblies for instant subsequent launches. Vintage Story 1.22.7 is the default target. See [[Compatibility]].
+Optimum is a performance patch for Vintage Story that applies engine-level optimizations at launch time. It builds against your licensed Vintage Story installation, leaves the original game files untouched, and caches patched assemblies for later launches. Optimum v0.3.18 targets Vintage Story 1.22.7. See [[Compatibility]].
 
 ## Quick Start
 
-1. Clone the repository (releases are source-only, Vintage Story is proprietary)
-2. Run the cross-platform installer (`dotnet run --project Optimum.Installer -c Release`) or a per-platform script (`install-windows.cmd`, `./scripts/install-linux.sh`)
-3. Launch Optimum from the shortcut the installer creates
+1. Download a platform installer from the [v0.3.18 release](https://github.com/StratumServer/Optimum/releases/tag/v0.3.18).
+2. Run the installer. It builds Optimum against Vintage Story files obtained from your licensed client.
+3. Launch Optimum from the installed app or its shortcut
 
-First launch applies patches to four assemblies while a splash screen shows progress. Every launch after that is instant.
+First launch applies patches to four assemblies while a splash screen shows progress. Later launches use the cached assemblies until Optimum or Vintage Story changes.
 
 ## Pages
 
 - [[Installation]]: setup, upgrade, and uninstall instructions
+- [[optimum-0.3.18-release-notes]]: current release, Komet coordination, and platform overlay assets
 - [[Features]]: complete list of optimizations with descriptions
 - [[Settings]]: configurable options in the Extra settings tab
 - [[Compatibility]]: mod and server compatibility notes

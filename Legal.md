@@ -8,10 +8,12 @@ Vintage Story is developed and published by Anego Studios. All game assets, text
 
 Optimum releases include:
 
-- **Optimum source code** (patches, launcher, patcher, build scripts) — GPL-3.0 + Commons Clause
-- **VintagestoryLib.Donor.dll** — compiled from the decompiled + patched engine source. This DLL contains only Optimum's optimized method bodies; it is not a functional game binary and cannot run independently. It serves as the "donor" from which the Cecil patcher transplants methods into the user's local vanilla DLL at runtime.
+- **Optimum source code** (patches, launcher, patcher, build scripts) under GPL-3.0 with the Commons Clause
+- **Installer applications** for Windows, Linux, and macOS. These installers retrieve or use the user's local Vintage Story installation to build an Optimum installation.
+- **Linux x64 and Windows x64 patch overlays** with manifests. These contain Optimum files, not a complete Vintage Story client.
+- **Optimum donor assemblies**, which contain Optimum's optimized method bodies and are used by the Cecil patcher to update a local client copy at runtime. They are not complete, runnable game binaries.
 
-Optimum does **not** distribute:
+Optimum releases do **not** distribute:
 - Game assets (textures, models, sounds, JSON definitions)
 - Complete functional game binaries
 - Account credentials or authentication bypass
@@ -21,7 +23,7 @@ Optimum does **not** distribute:
 1. The user owns a legitimate Vintage Story license and has the game installed.
 2. Optimum's launcher reads the user's local `VintagestoryLib.dll` (never distributed).
 3. The Cecil patcher transplants optimized method bodies from `VintagestoryLib.Donor.dll` into a patched copy.
-4. The patched copy lives in `.optimum/cache/` on the user's machine — never uploaded or shared.
+4. The patched copy lives in `.optimum/cache/` on the user's machine: never uploaded or shared.
 5. The vanilla DLL remains unmodified on disk.
 
 ## What Optimum Owns
@@ -44,7 +46,7 @@ Optimum's original contribution is:
 
 Optimum is licensed under **GPL-3.0 with the Commons Clause**:
 
-- **GPL-3.0**: You may use, modify, and redistribute the source. Copyleft applies — derivative works carry the same license.
+- **GPL-3.0**: You may use, modify, and redistribute the source. Copyleft applies: derivative works carry the same license.
 - **Commons Clause**: You may not sell Optimum or a product whose value derives from it.
 - **Vendor Exception**: Anego Studios has perpetual, irrevocable, royalty-free permission to use, modify, and incorporate Optimum patches into their products without the Commons Clause restriction.
 

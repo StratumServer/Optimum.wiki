@@ -1,6 +1,6 @@
 # Settings
 
-Optimum adds an **Extra** tab to the client settings dialog. All toggles default to ON.
+Optimum adds an **Extra** tab to the client settings dialog. The default column lists the shipped defaults. Advanced settings can be changed in `ModConfig/optimum.json`.
 
 ## Switches
 
@@ -41,7 +41,7 @@ Below Native, Optimum renders the world at the selected scale and runs the AMD F
 - **EASU** (Edge-Adaptive Spatial Upsampling): upscales the lower-resolution framebuffer to native resolution
 - **RCAS** (Robust Contrast-Adaptive Sharpening): applies contrast-adaptive sharpening
 
-Lower scales give more FPS at the cost of some softness. Changing the setting rebuilds the framebuffers and reloads shaders immediately — no restart. Native bypasses FSR entirely with no overhead, and produces output identical to vanilla.
+Lower scales give more FPS at the cost of some softness. Changing the setting rebuilds the framebuffers and reloads shaders immediately. A restart is not needed. Native bypasses FSR entirely with no overhead, and produces output identical to vanilla.
 
 ## Non-Configurable Optimizations
 
@@ -66,8 +66,8 @@ These run unconditionally because they produce identical output with zero tradeo
 Run `.optimum status` in the chat to see the current value of every toggle, plus per-optimization hit/skip counters. Run `.optimum reset` to zero all counters.
 
 Additional commands:
-- `.optimum chisel lodstats` — Show chisel LOD hit/miss per chunk
-- `.optimum chisel lodreset` — Reset chisel LOD counters
+- `.optimum chisel lodstats`: show chisel LOD hit/miss per chunk
+- `.optimum chisel lodreset`: reset chisel LOD counters
 
 ## Persistence
 
@@ -91,7 +91,14 @@ A few options have no Extra-tab control and are edited directly in `ModConfig/op
 | `ChunkReadPoolWorkers` | `4` | Number of read-only connections in the chunk read pool (clamped 1-8) |
 | `ChunkDeserializeParallel` | `true` | Parallelizes chunk deserialization after the pool fetches raw bytes |
 | `ChunkDeserializeParallelMinY` | `4` | Minimum map height before parallel deserialization kicks in |
+| `AdaptiveRadius` | `true` | Reduces the effective chunk radius while the pending chunk-column queue is under high pressure; it recovers as the queue drains |
+| `AdaptiveRadiusFloor` | `4` | Lowest effective chunk radius |
+| `AdaptiveRadiusHighThreshold` | `60` | Smoothed queue depth above which the radius shrinks |
+| `AdaptiveRadiusLowThreshold` | `20` | Smoothed queue depth below which the radius recovers |
+| `KometGuard` | `true` | Keeps Optimum's indirect-draw and SIMD render paths guarded when Komet is detected; render-path ownership is not negotiated by the interop protocol |
 
 The four `Chunk*` settings are the ones the current world-generation troubleshooting guidance asks you to change when terrain generates incorrectly or slowly; test one change at a time with a full client restart between runs.
+
+When Komet and Optimum both support `vsmod-interop/1`, Komet can request that Optimum yield its adaptive radius while Komet's adaptive chunk inflow is active. Releasing the request restores the configured setting. The separate `KometGuard` option controls the render-path guard.
 
 The four `EntityOutfit*`/`EntityTesselation*` settings target the trader/villager re-tesselation stutter (50-230ms single-frame spikes when several dressed NPCs load in at once, e.g. a caravan arriving) and default off pending broader gameplay testing. See [Features](Features.md#rendering) for the full explanation.

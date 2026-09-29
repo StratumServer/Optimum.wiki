@@ -1,6 +1,6 @@
 # Installation
 
-Optimum is distributed as source, because Vintage Story is proprietary. No game binaries are stored in this repository or produced by CI. The installer builds Optimum against your own Vintage Story installation and produces a self-contained Optimum folder. Your original Vintage Story install is never modified.
+Optimum's source is public, and the release page provides prebuilt installers. The installers do not include Vintage Story game binaries or assets. They obtain client files from your licensed installation, build Optimum locally, and produce a self-contained Optimum folder. Your original Vintage Story installation is never modified.
 
 When you launch `Optimum.exe` from that folder, it applies the performance patches to copies of the game's assemblies on first run, and caches the result for instant launches thereafter. Vanilla assemblies on disk are never written.
 
@@ -15,7 +15,7 @@ The first build downloads the official client (~570MB) and decompiles it. Subseq
 
 ## Vintage Story Version
 
-Optimum v0.3.14 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first. Optimum never updates the game installation. See [[Compatibility]] for details.
+Optimum v0.3.18 targets Vintage Story 1.22.7. Install Vintage Story 1.22.7 first. Optimum never updates the game installation. See [[Compatibility]] for details.
 
 ## Cross-platform installer
 
@@ -36,7 +36,7 @@ optimum install --package /abs/out/Optimum-v* --install-dir ~/.local/share/optim
 optimum uninstall --install-dir ~/.local/share/optimum
 ```
 
-The `release-installer.yml` workflow packs the Windows and Linux builds with Velopack, so an installed copy updates itself. Release assets follow the `Optimum-v<version>-<rid>-Installer.<ext>` pattern (`Optimum-v0.3.14-win-x64-Setup.exe` plus a portable zip, `Optimum-v0.3.14-linux-x64-Installer.AppImage`). The macOS builds are archival only. Nothing is code-signed yet, so Windows SmartScreen and macOS Gatekeeper warn on first run.
+When a GitHub release is published, `release-installer.yml` builds updateable Windows and Linux packages and publishes macOS packages for manual download. Windows assets use `Optimum-v<version>-win-x64-Setup.exe` and `Optimum-v<version>-win-x64-Installer-Portable.zip`. Linux assets include AppImage, deb, and rpm packages. macOS publishes pkg installers and portable zip archives for Apple Silicon and Intel. `release-overlay.yml` also builds Linux x64 and Windows x64 patch archives with matching per-platform manifests for RiftLauncher. Nothing is code-signed yet, so Windows SmartScreen and macOS Gatekeeper may warn on first run. See [[Packaging]] for the release asset list.
 
 The sections below are the per-platform scripts. They still work.
 
@@ -57,7 +57,7 @@ The sections below are the per-platform scripts. They still work.
 7. Click **Install**.
 8. Launch via the desktop shortcut, Start Menu, or `Optimum.exe` in the folder you chose.
 
-The installer registers Optimum in **Programs & Features** — you can uninstall from the Windows control panel like any other application.
+The installer registers Optimum in **Programs & Features**. You can uninstall from the Windows control panel like any other application.
 
 ### Upgrading
 
