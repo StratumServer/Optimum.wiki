@@ -1,17 +1,20 @@
 # Building from Source
 
-This page is for developers who want to modify Optimum. Players can download a prebuilt installer from the [v0.3.18 release](https://github.com/StratumServer/Optimum/releases/tag/v0.3.18) and follow [[Installation]].
+This page is for developers who want to build, test, or modify Optimum. Players looking to install Optimum can download a prebuilt installer from the [v0.4.8 release](https://github.com/StratumServer/Optimum/releases/tag/v0.4.8) and follow [[Installation]].
 
 ## Requirements
 
-- .NET 10 SDK
-- `ilspycmd` 10.1.0.8386 through 10.1.1.8388; the build prefers 10.1.1.8388
-- bash, Python 3, Git, curl, and Perl
-- A licensed Vintage Story 1.22.7 client source for the build
+- .NET 10 SDK (matching `global.json`)
+- `ilspycmd` pinned at `11.0.0.9375` (defined in `.config/dotnet-tools.json` and `.config/ilspycmd-compat.json`; `bootstrap.sh` installs or replaces it automatically if missing or out of range)
+- Linux / macOS: `bash`, `python3`, `git`, `curl`, `perl`, `tar`, and `pwsh` (for packaging scripts)
+- Windows: Git for Windows and PowerShell 5.1+ (or PowerShell 7)
+- NixOS: use the locked flake shell (`nix --extra-experimental-features 'nix-command flakes' develop --no-update-lock-file`), which supplies the exact .NET 10 SDK and required tools
+
+Bootstrap downloads the official Vintage Story 1.22.7 client archive directly from `vintagestory.at` and verifies its size and SHA-256 against `forks.json` (`vintageStoryPins`).
 
 ## Quick Start
 
-On Linux, WSL, or Git Bash:
+On Linux, macOS, WSL, or Git Bash:
 
 ```bash
 git clone https://github.com/StratumServer/Optimum.git
@@ -22,91 +25,135 @@ make test
 make run
 ```
 
-`make build` bootstraps a clean build when needed. It downloads and decompiles the official client, checks out the pinned open-source forks, applies Optimum's source patches, and compiles the donors and launcher. `make test` runs `Optimum.Tests` and `Optimum.Launcher.Tests` after the build.
+`make build` runs `make bootstrap` automatically when `.bootstrap-complete` is absent: it downloads and verifies the official client, decompiles engine assemblies with `ilspycmd`, clones the pinned Anego Studios repositories from `forks.json`, applies tracked patches from `patches/`, and compiles the solution in Release mode.
 
 On Windows PowerShell:
 
 ```powershell
 git clone https://github.com/StratumServer/Optimum.git
 cd Optimum
-./scripts/bootstrap.ps1
+.\scripts\bootstrap.ps1
 dotnet build VintageStory.slnx -c Release
 ```
 
-The Windows bootstrap downloads the official installer, extracts it, decompiles the client with ILSpy, clones the open-source forks at the revisions pinned in `forks.json`, and applies patches.
+To target another Vintage Story client version during bootstrap, override `VERSION`:
 
-## Bootstrap and Project Layout
+```bash
+make bootstrap VERSION=1.22.7
+```
 
-Bootstrap extracts the official client into `.vanilla/`, decompiles engine assemblies into `build/`, creates a clean `.baseline/` snapshot, checks out the source forks pinned in `forks.json`, and applies tracked patches from `patches/`. Optimum's original source, shaders, and language files live under `sources/`.
+## Project Layout
+
+Bootstrap extracts the official client into `.vanilla/`, decompiles engine assemblies into `build/`, captures a clean `.baseline/` snapshot, checks out pinned upstream forks (`VintagestoryApi`, `Cairo`, `VSEssentials`, `VSSurvivalMod`, `VSCreativeMod`), and applies patches from `patches/`. Original Optimum source, wrappers, shaders, and translations live under `sources/`.
 
 ```text
 Optimum/
-├── Optimum.Launcher/           Runtime launcher and cache validation
-├── Optimum.Patcher/            Cecil engine, API, and mod patchers
-├── Optimum.Tests/              Core tests
-├── Optimum.Launcher.Tests/     Launcher tests
-├── Optimum.Cli.Tests/          CLI tests
-├── Optimum.Bootstrap.Core.Tests/ Installer and build orchestration tests
-├── Optimum.Installer.Tests/    Installer UI and packaging tests
-├── optimum-api-contracts/      API bridge methods
-├── optimum-game-content/       Runtime commands and diagnostics
-├── patches/                    Tracked patches and ownership lists
-├── sources/                    Optimum source, shaders, and language files
-├── scripts/                    Build, package, and install scripts
-├── build/                      Generated decompiled source, ignored by Git
-├── .baseline/                  Generated clean snapshot, ignored by Git
-└── .vanilla/                   Local client files and caches, ignored by Git
+├── Optimum.Launcher/               Runtime launcher, shader scanner, cache & GUI preflight
+├── Optimum.Patcher/                Mono.Cecil engine, API, and runtime mod patchers
+├── Optimum.Installer/              Cross-platform Avalonia installer GUI
+├── Optimum.Cli/                    Headless CLI (preflight, build, install, patch, update)
+├── Optimum.Bootstrap.Core/         Shared prerequisite, build, install, and patch orchestration
+├── optimum-api-contracts/          Bridge methods invoked by patched vanilla code
+├── optimum-game-content/           Runtime mod host
+├── Optimum.Tests/                  Core engine, Cairo/Skia, profiler, and runtime donor tests
+├── Optimum.Launcher.Tests/         Launcher, shader scanner, and cache validation tests
+├── Optimum.Cli.Tests/              CLI verb and NDJSON output tests
+├── Optimum.Bootstrap.Core.Tests/   Orchestration and build driver tests
+├── Optimum.Installer.Tests/        Installer wizard state-machine tests
+├── Optimum.Update.Tests/           In-place overlay staging and rollback tests
+├── Optimum.Pharos.SvgDiagnostic/   Standalone GPU SVG readback diagnostic
+├── patches/                        Tracked source patches, runtime donor patches, and cecil-owned.list
+├── sources/                        Optimum source (Config, Cairo Skia wrapper, Profiler, shaders, lang)
+├── scripts/                        Bootstrap, validation, benchmark, install, and packaging scripts
+├── build/                          Generated decompiled source (ignored by Git)
+├── .baseline/                      Clean pre-patch snapshot (ignored by Git)
+└── .vanilla/                       Downloaded official client & donor caches (ignored by Git)
 ```
 
-## Patcher
+## Patcher Architecture
 
-`Optimum.Patcher/Program.cs` describes engine transplants and IL hooks. `Optimum.Patcher/api-patcher.cs` applies ABI-safe changes to `VintagestoryAPI.dll`, while `Optimum.Patcher/mod-patcher.cs` applies runtime manifests to `VSEssentials.dll` and `VSSurvivalMod.dll`.
+- `Optimum.Patcher/Program.cs`: engine transplants, injected helper types and members, and IL hooks targeting `VintagestoryLib.dll`.
+- `Optimum.Patcher/api-patcher.cs`: ABI-safe changes and bridge hooks targeting `VintagestoryAPI.dll`.
+- `Optimum.Patcher/mod-patcher.cs`: runtime donor manifests (`EssentialsManifest`, `SurvivalManifest`) targeting `VSEssentials.dll` and `VSSurvivalMod.dll`.
 
-A transplanted method must not depend on compiler-generated lambda or LINQ helper types unless the patcher also injects those types. Cecil-injected fields do not run their C# initializers. Use a local or initialize the field at the point of use. The patcher runs consistency checks before writing output.
+Remember two Cecil constraints when editing transplanted methods:
 
-## Tests and Release Checks
+1. Injected fields do not run C# field initializers unless the constructor is also transplanted (`InjectedFieldInitializerVerifier` catches violations). Initialize injected fields lazily or at the point of use.
+2. Keep compiler-generated closure classes and `MethodImplOptions.NoInlining` explicit when Harmony mod compatibility depends on the method boundary.
 
-`make test` runs the core and launcher suites. Run the other current test projects directly:
+## Tests and Release Verification
 
-```bash
-dotnet test Optimum.Cli.Tests -c Release
-dotnet test Optimum.Bootstrap.Core.Tests -c Release
-dotnet test Optimum.Installer.Tests -c Release
-```
-
-The v0.3.18 validation passed 747 Optimum tests with 34 skipped, 21 launcher tests, 24 CLI tests, 154 Bootstrap Core tests, and 78 installer tests. A complete release check also runs:
+Run the full verification gate before opening a PR or cutting a release:
 
 ```bash
 make check
 make build
-make check-patches
+make patch-il
+make runtime-mods
+bash scripts/check-patches.sh --strict-unavailable
+make check-patch-syntax
 make check-shaders
+make check-compat
+git diff --check
 ```
+
+Run all six test suites:
+
+```bash
+make test                                              # Optimum.Tests + Optimum.Launcher.Tests
+make installer-test                                    # Bootstrap.Core, Cli, Installer, and Update suites
+```
+
+Or invoke individual test projects directly:
+
+```bash
+dotnet test Optimum.Tests -c Release
+dotnet test Optimum.Launcher.Tests -c Release
+dotnet test Optimum.Cli.Tests -c Release
+dotnet test Optimum.Bootstrap.Core.Tests -c Release
+dotnet test Optimum.Installer.Tests -c Release
+dotnet test Optimum.Update.Tests -c Release
+```
+
+For reference, v0.4.8 validation passed:
+
+- `Optimum.Tests`: 3,350 passed, 15 skipped
+- `Optimum.Launcher.Tests`: 127 passed
+- `Optimum.Bootstrap.Core.Tests`: 333 passed
+- `Optimum.Installer.Tests`: 118 passed
+- `Optimum.Update.Tests`: 97 passed
+- `Optimum.Cli.Tests`: 38 passed
 
 ## Patch Workflow
 
-1. Edit an original file under `sources/` or an authorized generated source tree.
-2. Run `make build` and the relevant test projects.
-3. Add new engine methods to the correct patcher target and preserve donor ownership boundaries.
-4. Run `scripts/extract-patches.sh` to regenerate tracked patches from the clean baseline.
-5. Run `make check-patches` and `make check-shaders`.
-6. Run `make run` for changes that affect the live client.
+1. Edit original files under `sources/` or patched source trees under the working checkout.
+2. Run `make build`, `make patch-il`, `make runtime-mods`, and the matching test projects.
+3. Wire any new engine, API, or mod targets in `Optimum.Patcher/` (`Program.cs`, `api-patcher.cs`, or `mod-patcher.cs`) and keep `patches/cecil-owned.list` accurate.
+4. Run `make patches` (`scripts/extract-patches.sh`) to regenerate tracked patches from `.baseline/` (confirm every `cecil-owned.list` entry still resolves afterward).
+5. Run `bash scripts/check-patches.sh --strict-unavailable`, `make check-patch-syntax`, `make check-shaders`, and `make check-compat`.
+6. Run `make run` to test live client behavior.
 
-Bootstrap regenerates `build/VintagestoryLib` and `build/Vintagestory` from the clean decompile and tracked patches. Direct edits in those generated folders disappear on the next bootstrap unless you extract the changes into `patches/`.
+Bootstrap regenerates `build/VintagestoryLib` and `build/Vintagestory` from `.vanilla/` and `patches/`. Direct edits in `build/` are lost on the next bootstrap unless extracted into `patches/`.
 
 ## Useful Make Targets
 
 | Target | Description |
 |---|---|
-| `make check` | Report required tools without installing anything |
-| `make bootstrap` | Download the client, decompile, clone forks, and apply patches |
-| `make build` | Bootstrap if needed, then compile |
-| `make check-patches` | Check patches against the current working tree |
-| `make check-shaders` | Validate shader overlays |
-| `make patches` | Regenerate patches from the working tree |
-| `make deploy` | Run the patcher and deploy outputs to the local client |
-| `make run` | Build, deploy, and launch the client |
-| `make test` | Run the core and launcher test suites |
-| `make installer-test` | Build and test the installer solution filter |
-| `make package-overlay` | Build a platform patch archive and manifest |
-| `make package` | Build packages supported by the host |
+| `make check` | Report installed and missing bootstrap/packaging tools without installing anything |
+| `make bootstrap` | Download and verify the official client, decompile, clone forks, and apply patches |
+| `make refresh` | Force a clean re-bootstrap from scratch |
+| `make build` | Bootstrap if needed, then build `VintageStory.slnx` in Release |
+| `make patch-il` | Run the Cecil engine and API patchers against the vanilla DLLs |
+| `make runtime-mods` | Patch official `VSEssentials.dll` and `VSSurvivalMod.dll` into `.build/runtime-mods` |
+| `make deploy` | Build, patch, validate shaders, and deploy outputs to the local client directory |
+| `make run` / `make run-creative` | Deploy and launch the client (optionally straight into a creative world) |
+| `make patches` | Extract tracked patches from the working tree against `.baseline/` |
+| `make check-patches` | Verify tracked patches against the current working tree |
+| `make check-patch-syntax` | Validate patch syntax and headers with `git apply` |
+| `make check-shaders` | Validate shader overlays under `sources/shaders/` |
+| `make check-compat` | Check for decompiler cast divergences against vanilla |
+| `make test` | Run `Optimum.Tests` and `Optimum.Launcher.Tests` |
+| `make installer-test` | Build and test `Optimum.Installer.slnf` (no game bootstrap required) |
+| `make server-smoke` | Run the isolated dedicated-server smoke test |
+| `make package` | Build every distribution package supported by the host |
+| `make package-overlay` | Build a platform patch overlay archive and manifest for RiftLauncher |

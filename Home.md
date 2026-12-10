@@ -1,28 +1,33 @@
 # Optimum
 
-Optimum is a performance patch for Vintage Story that applies engine-level optimizations at launch time. It builds against your licensed Vintage Story installation, leaves the original game files untouched, and caches patched assemblies for later launches. Optimum v0.3.18 targets Vintage Story 1.22.7. See [[Compatibility]].
+Optimum is a client-side performance patch for Vintage Story. It builds a self-contained installation against the official Vintage Story 1.22.7 client, leaves your existing game files untouched, and caches patched assemblies for fast launches. Optimum v0.4.8 targets Vintage Story 1.22.7. See [[Compatibility]].
 
 ## Quick Start
 
-1. Download a platform installer from the [v0.3.18 release](https://github.com/StratumServer/Optimum/releases/tag/v0.3.18).
-2. Run the installer. It builds Optimum against Vintage Story files obtained from your licensed client.
-3. Launch Optimum from the installed app or its shortcut
+1. Download a platform installer from the [v0.4.8 release](https://github.com/StratumServer/Optimum/releases/tag/v0.4.8) (or install through RiftLauncher using the platform overlay assets).
+2. Run the installer. It downloads and verifies the official Vintage Story 1.22.7 client against pinned SHA-256 checksums, builds Optimum locally, and installs it into a separate folder.
+3. Launch Optimum from the installed app or its shortcut.
 
-First launch applies patches to four assemblies while a splash screen shows progress. Later launches use the cached assemblies until Optimum or Vintage Story changes.
+On first launch, Optimum patches copies of four game assemblies while a splash screen shows progress. Later launches validate the cache and start right away until Optimum or Vintage Story changes.
 
 ## Pages
 
-- [[Installation]]: setup, upgrade, and uninstall instructions
-- [[optimum-0.3.18-release-notes]]: current release, Komet coordination, and platform overlay assets
-- [[Features]]: complete list of optimizations with descriptions
-- [[Settings]]: configurable options in the Extra settings tab
-- [[Compatibility]]: mod and server compatibility notes
-- [[FAQ]]: frequently asked questions
-- [[Building from Source]]: for developers who want to modify Optimum
-- [[Packaging]]: creating distribution packages
+- [[Installation]]: installers, CLI, Linux/macOS/Windows setup, in-place updates, and uninstall
+- [[Features]]: optimizations, GUI backend, worldgen, streaming, and fixes shipped in v0.4.8
+- [[Settings]]: controls in the Optimum settings tab, chat commands, and `ModConfig/optimum.json` keys
+- [[Profiler]]: opt-in in-game GPU/CPU/GC profiler, HUD overlay, and Perfetto trace exports
+- [[Compatibility]]: server support, Komet KAPI 1.0, OptiTime 1.5.18+, shader packs, and mod notes
+- [[FAQ]]: common questions and troubleshooting
+- [[Building from Source]]: developer setup, patch workflow, tests, and Make targets
+- [[Packaging]]: building local packages, RiftLauncher overlays, and GitHub release assets
+- [[Legal]]: composite license (MIT and historical terms), vendor exception, and privacy policy
+
+## Release Notes
+
+- [[optimum-0.4.8-release-notes]]: v0.4.8 highlights and fixes (full 0.4.x history on [GitHub Releases](https://github.com/StratumServer/Optimum/releases))
+- [[optimum-0.3.18-release-notes]]: v0.3.18, Komet adaptive-radius coordination and platform overlays
 - [[optimum-0.3.13-release-notes]]: v0.3.13, shader compatibility and safe Windows paths
-- [[optimum-0.3.12-release-notes]]: v0.3.12, fix the from-source Windows install
-- [[optimum-0.3.10-release-notes]]: v0.3.10, fix build failures and version string
-- [[optimum-0.3.6-release-notes]]: v0.3.6, community bug fixes, type forwards, OIT rebuild
+- [[optimum-0.3.12-release-notes]]: v0.3.12, from-source Windows install fix
+- [[optimum-0.3.10-release-notes]]: v0.3.10, build fixes and version string
+- [[optimum-0.3.6-release-notes]]: v0.3.6, community fixes, type forwards, and OIT rebuild
 - [[optimum-0.3.3-release-notes]]: v0.3.3, crash recovery and validation
-- [[Legal]]: license, attribution, and vendor exception

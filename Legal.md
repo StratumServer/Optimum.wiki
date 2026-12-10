@@ -2,58 +2,48 @@
 
 ## Game Ownership
 
-Vintage Story is developed and published by Anego Studios. All game assets, textures, sounds, models, and the original client binaries are the intellectual property of Anego Studios. Optimum does not distribute, bundle, or claim ownership of these files.
+Vintage Story is developed and published by Anego Studios. All game assets, textures, sounds, models, and official client binaries belong to Anego Studios. Optimum does not distribute, bundle, or claim ownership of those files.
 
 ## What Optimum Distributes
 
 Optimum releases include:
 
-- **Optimum source code** (patches, launcher, patcher, build scripts) under GPL-3.0 with the Commons Clause
-- **Installer applications** for Windows, Linux, and macOS. These installers retrieve or use the user's local Vintage Story installation to build an Optimum installation.
-- **Linux x64 and Windows x64 patch overlays** with manifests. These contain Optimum files, not a complete Vintage Story client.
-- **Optimum donor assemblies**, which contain Optimum's optimized method bodies and are used by the Cecil patcher to update a local client copy at runtime. They are not complete, runnable game binaries.
+- **Optimum source code** (tools, launcher, patcher, installer, build scripts, and source diffs).
+- **Platform installers** for Windows, Linux, and macOS. These download and verify the official Vintage Story client from `vintagestory.at` on the user's machine and build a local Optimum installation.
+- **Linux x64 and Windows x64 patch overlays** with SHA-256 manifests for RiftLauncher and in-place updates. These contain only Optimum files, never a complete Vintage Story client or game assets.
+- **Optimum donor assemblies**, which hold Optimum's optimized method bodies and are read by Mono.Cecil to patch copies of the user's local game assemblies at runtime. They are not runnable game binaries on their own.
 
 Optimum releases do **not** distribute:
+
 - Game assets (textures, models, sounds, JSON definitions)
-- Complete functional game binaries
-- Account credentials or authentication bypass
+- Complete runnable Vintage Story binaries
+- Account credentials, offline bypasses, or authentication workarounds
 
 ## How It Works Legally
 
-1. The user owns a legitimate Vintage Story license and has the game installed.
-2. Optimum's launcher reads the user's local `VintagestoryLib.dll` (never distributed).
-3. The Cecil patcher transplants optimized method bodies from `VintagestoryLib.Donor.dll` into a patched copy.
-4. The patched copy lives in `.optimum/cache/` on the user's machine: never uploaded or shared.
-5. The vanilla DLL remains unmodified on disk.
+1. The user owns a legitimate Vintage Story license.
+2. The installer or build script downloads the official Vintage Story archive from `vintagestory.at`, verifies its size and SHA-256 against `forks.json`, and builds Optimum locally.
+3. On launch, Optimum's Cecil patcher reads the user's local game assemblies and transplants Optimum's optimized method bodies from `.optimum/donors/` into patched copies inside `<DataPath>/.optimum/cache/`.
+4. Cached patched assemblies stay strictly local on the user's machine and are never uploaded or redistributed.
+5. The original Vintage Story installation on disk is never modified.
 
-## What Optimum Owns
+## Composite License
 
-Optimum's original contribution is:
-- The performance patches (source diffs in `patches/`)
-- The launcher and caching logic (`Optimum.Launcher/`)
-- The Cecil patcher (`Optimum.Patcher/`)
-- The installer scripts (`scripts/`)
-- Optimized shader replacements (`sources/shaders/`)
-- Build infrastructure and documentation
+Optimum is a composite work. See [LICENSE](https://github.com/StratumServer/Optimum/blob/main/LICENSE), [LICENSE-SCOPE.md](https://github.com/StratumServer/Optimum/blob/main/LICENSE-SCOPE.md), and [NOTICE](https://github.com/StratumServer/Optimum/blob/main/NOTICE) in the repository for the exact path-level split:
 
-## What Optimum Does Not Own
+- **MIT License (`LICENSE-MIT`):** applies to original Optimum tooling and project files, including `Optimum.Launcher/`, `Optimum.Patcher/`, `Optimum.Installer/`, `Optimum.Cli/`, `Optimum.Bootstrap.Core/`, `optimum-api-contracts/`, `optimum-game-content/`, all test projects (`Optimum.*.Tests/`), `scripts/`, `.github/`, `.config/`, `Makefile`, solution/project files, `forks.json`, and `VERSION`.
+- **SIL Open Font License 1.1:** applies to the bundled Spectral fonts in `Optimum.Installer/Assets/Fonts/Spectral-*.ttf` (`OFL-Spectral.txt`).
+- **Historical License and Upstream Terms (`LICENSE-OPTIMUM-LEGACY-GPL-COMMONS`):** applies to `patches/`, `sources/`, `Vintagestory/`, `logo.*`, and any path outside the MIT scope. Because patch files and source overlays integrate with or derive from Vintage Story and Anego Studios repositories, those paths retain the historical GPL-3.0 with Commons Clause license and all applicable upstream Anego Studios notices.
+- **Anego Studios Vendor Exception:** Anego Studios has perpetual, irrevocable, royalty-free permission to use, modify, and incorporate Optimum patches into their products without Commons Clause restrictions.
 
-- Game assets (textures, models, sounds, JSON block/item definitions)
-- The original unmodified client binaries
-- The Vintage Story name and logo (used only for compatibility identification)
+## Valid License Required
 
-## License
+Optimum requires a valid Vintage Story account. The client authenticates with Anego Studios' servers on launch, identical to vanilla. Optimum provides no offline mode, no license bypass, and no authentication workaround.
 
-Optimum is licensed under **GPL-3.0 with the Commons Clause**:
+## Privacy
 
-- **GPL-3.0**: You may use, modify, and redistribute the source. Copyleft applies: derivative works carry the same license.
-- **Commons Clause**: You may not sell Optimum or a product whose value derives from it.
-- **Vendor Exception**: Anego Studios has perpetual, irrevocable, royalty-free permission to use, modify, and incorporate Optimum patches into their products without the Commons Clause restriction.
-
-## A Valid License is Required
-
-Optimum requires a legitimate Vintage Story account. The client authenticates with Anego Studios' servers on launch, same as vanilla. There is no offline mode, no license bypass, no authentication circumvention.
+Optimum operates no project telemetry endpoint, analytics service, account server, or automatic crash uploader. Local settings, logs, caches, and profiler bundles stay on your machine unless you choose to share them. During builds, installs, or update checks, tools contact `vintagestory.at`, GitHub, and NuGet over HTTPS. Read the full [Optimum Privacy Policy](https://github.com/StratumServer/Optimum/blob/main/PRIVACY.md) for every detail.
 
 ## Relationship to Anego Studios
 
-Optimum is an independent community project. It is not affiliated with, endorsed by, sponsored by, or associated with Anego Studios. The Vendor Exception ensures that any optimization Optimum develops can be freely incorporated upstream if Anego Studios chooses.
+Optimum is an independent community project. It is not affiliated with, endorsed by, sponsored by, or associated with Anego Studios.

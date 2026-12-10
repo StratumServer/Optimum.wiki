@@ -2,76 +2,74 @@
 
 ## Is this a mod?
 
-No. Optimum is a launcher that applies engine-level optimizations via Cecil before the game starts. It's not a .dll in your Mods folder. Your existing mods load normally on top of the optimized engine.
+No. Optimum is a client-side performance patch and launcher that applies engine-level optimizations via Mono.Cecil before the game starts. You do not drop a `.dll` into your `Mods/` folder. Your regular mods load on top of the patched engine.
 
 ## Do I need to install anything on the server?
 
-No. Optimum is client-only and works with any server running the matching Vintage Story version.
+No. Optimum is client-only and connects to any server running Vintage Story 1.22.7.
 
 ## Do I need to build from source?
 
-No. Download the prebuilt platform installer from the [v0.3.18 release](https://github.com/StratumServer/Optimum/releases/tag/v0.3.18). Optimum does not distribute Vintage Story game binaries or assets. The installer obtains the client files from your licensed Vintage Story installation, decompiles them locally, builds Optimum, and installs a separate copy. You can also build from source; see [[Installation]].
+No. Download the prebuilt platform installer from the [v0.4.8 release](https://github.com/StratumServer/Optimum/releases/tag/v0.4.8), or install Optimum through RiftLauncher's overlay assets. Because Vintage Story is proprietary, Optimum never bundles game binaries or assets: the installer downloads the official Vintage Story 1.22.7 archive from `vintagestory.at`, verifies its SHA-256 checksum against `forks.json`, builds Optimum locally, and installs it into a separate folder. See [[Installation]].
 
 ## Will I get banned for using Optimum?
 
-Optimum changes client rendering and engine execution, but it does not change server-side gameplay or the network protocol. Some visual settings trade detail for performance. Check your server's rules, since some servers prohibit modified clients.
+Optimum optimizes client rendering, memory usage, and local singleplayer simulation without altering multiplayer gameplay rules or the network protocol. A few optional settings (such as FSR render scale or Chisel LOD) trade distant detail for performance. Check your server's rules if a server restricts modified clients.
 
-## Can I use my existing worlds?
+## Can I use my existing worlds and mods?
 
-Yes. Optimum uses the same data folder as vanilla. Your worlds, servers, settings, and mods carry over with zero migration. You can switch between Optimum and vanilla on the same world. Windows can store the Optimum install and data folders on different drives, but both must use subdirectories outside the Vintage Story folder and the Optimum workspace.
+Yes. Optimum uses the standard Vintage Story data path (`%APPDATA%\VintagestoryData` on Windows, `~/.config/VintagestoryData` on Linux, `~/Library/Application Support/VintagestoryData` on macOS). Your worlds, servers, settings, and mods carry over with zero migration, and you can switch between Optimum and vanilla freely.
 
 ## How do I use a separate data folder?
 
-Launch with `--dataPath "/path/to/data"` or create a `datapath.cfg` file in the VS directory containing the absolute path on one line.
+Launch with `--dataPath "/path/to/data"`, or create a one-line `datapath.cfg` file inside the Optimum install folder containing the absolute path. On Windows, the installer accepts an install folder and data folder on different drives as long as both are subdirectories outside your Vintage Story install and the Optimum workspace.
 
-## Does Optimum modify my game files?
+## Does Optimum modify my existing Vintage Story files?
 
-No. The installer builds a separate, self-contained Optimum folder and leaves your original Vintage Story installation exactly as it was. Inside that folder, the engine and built-in mod assemblies also stay vanilla on disk, Optimum patches copies of them into `.optimum/cache/` at launch. Deleting the Optimum folder removes Optimum completely.
+No. Optimum installs into its own self-contained folder and downloads the official 1.22.7 client directly from `vintagestory.at`. Inside the Optimum folder, patched assembly copies are written to `<DataPath>/.optimum/cache/`. Deleting the Optimum folder removes Optimum completely.
 
-## What happens when Vintage Story updates?
+## How do I verify downloads?
 
-The cache auto-invalidates because the vanilla DLL hash changes. On the next Optimum launch, the patcher re-applies optimizations to the new DLL. If the new Vintage Story version changes an internal API that Optimum patches, Optimum records the failure, restores built-in vanilla mods, and exits before game startup. Check `Logs/optimum-launcher.log` for the reason. Optimum v0.3.18 supports Vintage Story 1.22.7.
+Every GitHub release includes a **Checksums and scans** table with SHA-256 hashes for every asset and VirusTotal scan links for installers and overlays. Compare your download with `certutil -hashfile <file> SHA256` (Windows), `sha256sum <file>` (Linux), or `shasum -a 256 <file>` (macOS).
 
-## Does Optimum support shader mods?
+## How do in-place updates work?
 
-Optimum scans mod folders and archives before cache validation and writes `.optimum/shader-compatibility.json`. It disables optional features that share shader or render-hook surfaces with an installed package. The scanner does not load mod assemblies or replace third-party shaders. Packages that replace the same engine shaders still need a visual test. See [[Compatibility]].
+If you installed Optimum as an in-place overlay (via RiftLauncher or `optimum patch`), the main menu displays an `Update to v<version>` button when a newer release ships. It verifies every file against SHA-256 digests from the GitHub Releases API, stages the update under `.optimum/pending/`, backs up replaced files to `.optimum/rollback/`, and rolls back automatically if anything fails. Standard installer builds update through the Optimum Installer (with Velopack self-updates on Windows and Linux).
 
-## Does Optimum work on ARM Linux / ARM Windows?
+## How do I profile lag or stutter and report performance issues?
 
-The build targets x64 on Linux and Windows because Vintage Story has no official ARM client for those platforms. On ARM hardware, the x64 build runs via emulation (box64 on Linux, Windows-on-ARM). macOS Apple Silicon uses the native `osx-arm64` client.
+Open **Settings -> Optimum -> Open Profiler** in-game, or type `.optimum profiler` in chat. You can toggle the live HUD (`.optimum profiler hud`), inspect per-stage GPU/CPU times and GC allocations, or record a 10-second Perfetto bundle (`.optimum profiler record 10`) written to `Logs/OptimumProfiler/`. Attach `report.md` (and `trace.perfetto.json.gz` or `summary.json` if helpful) to your GitHub issue. If you have the `UserFeedback` mod installed, you can also use **Send Optimum Feedback** in the Optimum settings tab. See [[Profiler]].
 
-## The macOS build gives a Gatekeeper warning.
+## What GUI Render Backend should I use?
 
-Expected for unsigned builds. Right-click the app, select Open, confirm the dialog. This happens once.
+Leave **GUI Render Backend** on **Skia GPU** (the default). Optimum probes your OpenGL context at startup and falls back per element or downgrades to **Skia CPU** or legacy **Cairo** automatically if a driver has trouble. If you ever suspect a UI rendering glitch with a specific GPU driver or mod, switch to **Skia CPU** or **Cairo** in **Settings -> Optimum**.
 
-## How do I go back to vanilla?
+## Why does "Off-thread mipmaps" say "no effect with Optimum"?
 
-Launch `Vintagestory.exe` instead of `Optimum.exe`. Or uninstall Optimum (Programs & Features on Windows, `./scripts/uninstall.sh` on Linux/macOS). Your worlds and account stay untouched.
+In vanilla Vintage Story, the "Faster startup" / off-thread mipmaps option can leave texture atlases without mipmaps (blurry textures) or crash on Windows and with Komet because background worker threads have no OpenGL context. Since v0.4.6, Optimum always generates texture atlas mipmaps safely on the main OpenGL thread.
 
-## How much FPS improvement should I expect?
+## Does Optimum work with Komet, OptiTime, and shader packs?
 
-Depends on your hardware, view distance, and scene complexity. Frame pacing improvements reduce stutter on any hardware. CPU-bound players with high entity counts benefit from the distance gates. GPU-bound players benefit from FSR and shader reductions. The `.optimum status` command shows per-optimization counters.
+Yes. Optimum v0.4.8 connects to Komet via KAPI 1.0 and `vsmod-interop/1` to coordinate `JoinPacer`, `SharpUpscale`, `FarShadowReuse`, `MeshRecycle`, `DeepCulling`, and Komet Vulkan automatically. OptiTime 1.5.18+ is compatible alongside Optimum (older versions should be updated or removed). Shader packs including Coriaender Shaders, Ancestral Bliss Shaders, and SheyderMod 2.1.1 work with Optimum's automatic shader compatibility scanner. See [[Compatibility]] for details.
 
-## The first launch is slow. Is that normal?
+## Does Optimum work on ARM Linux or ARM Windows?
 
-Yes. On first launch (or after a VS or Optimum update), Optimum applies Cecil patches to VintagestoryLib.dll, VintagestoryAPI.dll, VSEssentials.dll and VSSurvivalMod.dll, showing a splash screen while it works. The result is cached, so every subsequent launch is instant.
+Vintage Story only provides native ARM clients on macOS (`osx-arm64`). Linux and Windows packages target x64 and run on ARM hardware through emulation (`box64` on Linux, x64 emulation on Windows-on-ARM).
 
-## I had Optimum 0.2.x. Do I need to do anything?
+## The macOS build shows a Gatekeeper warning (or Windows shows SmartScreen).
 
-Yes. Optimum 0.3.3 uses the runtime launcher introduced in the 0.3.x series. Older 0.2.x installations shipped pre-patched game assemblies. Remove the old Optimum installation and run the 0.3.3 installer fresh. Your worlds, settings and mods live in the shared Vintage Story data path and carry over untouched.
+Optimum installers are not yet code-signed with an EV certificate or Apple Developer notarization, so SmartScreen and Gatekeeper warn on first open. On macOS, right-click `Optimum.app`, choose **Open**, and confirm once. You can verify the asset SHA-256 hash against the release table first.
 
-## The installer doesn't find my VS installation.
+## The first launch takes a few seconds. Is that normal?
 
-Click Browse and manually select the folder containing `Vintagestory.exe`. On Linux, pass `--vs-dir /path/to/vs`. Common locations: `%APPDATA%\Vintagestory` (Windows), `~/.local/share/vintagestory` (Linux), `~/Library/Application Support/vintagestory` (macOS).
+Yes. On first launch (or after an Optimum or Vintage Story update), Optimum patches copies of `VintagestoryLib.dll`, `VintagestoryAPI.dll`, `VSEssentials.dll`, and `VSSurvivalMod.dll` into `.optimum/cache/` while showing a splash screen. Every launch after that validates the cache hashes and starts right away.
+
+## What happens if Vintage Story updates or a startup error occurs?
+
+The launcher invalidates its cache whenever a vanilla DLL hash changes. If a required patch, assembly check, or JIT preflight fails, Optimum restores built-in vanilla mods, logs `Launch aborted` and the exact reason to `Logs/optimum-launcher.log`, shows an error dialog on Windows, and exits before starting the game.
+
+If you see `"Field not found"` or `"Method not found"` at startup, delete `<DataPath>/.optimum/cache/` and relaunch to force a clean re-patch. If the error persists, confirm your Optimum release matches your Vintage Story version (1.22.7 for v0.4.8) and attach `Logs/optimum-launcher.log` to an issue. You can always launch the original `Vintagestory.exe` directly to play vanilla.
 
 ## Can I contribute?
 
-Yes. The source is GPL-3.0 with the Commons Clause. Pull requests are welcome. See [[Building from Source]] and [CONTRIBUTING.md](https://github.com/StratumServer/Optimum/blob/main/CONTRIBUTING.md).
-
-## I got a crash at startup with "Field not found" or "Method not found".
-
-The cached DLL may be stale. Delete `.optimum/cache/` in your VS directory and relaunch. Optimum will re-patch cleanly. If it persists, the Optimum version may be incompatible with your VS version. Check the [Releases](https://github.com/StratumServer/Optimum/releases) page for the correct version.
-
-## Why did Optimum stop before starting the game?
-
-Optimum stops when a required patch, assembly validation, or JIT preflight fails. This protects the game from a partial patch set. Check `Logs/optimum-launcher.log` in your data path for `Launch aborted` and the failure reason. Deleting `.optimum/cache/` and relaunching forces a clean re-patch. Keep the complete error output, confirm which Vintage Story version you have installed, and include both versions in a report. Start the original Vintage Story executable directly if you need to play without Optimum.
+Yes. Original Optimum tooling is licensed under MIT, and patches and overlays follow the composite terms in [[Legal]]. See [[Building from Source]] and [CONTRIBUTING.md](https://github.com/StratumServer/Optimum/blob/main/CONTRIBUTING.md).

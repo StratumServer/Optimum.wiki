@@ -1,116 +1,97 @@
 # Features
 
-This page describes the optimizations shipped in Optimum v0.3.18. Results depend on hardware and scene complexity. Settings such as render scale and distant-geometry gates can trade visual detail for lower workload; read each setting's description before changing it.
+This page covers the optimizations, diagnostics, and fixes shipped in Optimum v0.4.8 for Vintage Story 1.22.7. Actual gains depend on your hardware, view distance, and mod list. Settings that can trade visual detail for lower GPU or CPU load note the tradeoff in [[Settings]].
 
-Optimum patches copies of your game's assemblies at launch. An optimization reaches the game only when a Cecil target, an API rule, or a runtime donor manifest owns it.
+Optimum patches copies of the game assemblies using Cecil engine transplants, API patch rules, and runtime donor manifests. Since v0.4.7, runtime patches for `VSEssentials.dll` and `VSSurvivalMod.dll` ship across Windows, Linux, and macOS.
 
-## FSR 1.0 Upscaling
+## In-Game Profiler
 
-**FidelityFX Super Resolution 1.0.** Optimum ships AMD's FSR 1.0 EASU + RCAS shader pipeline. The **Render Scale (FSR)** dropdown in the Extra settings tab offers Native (1.0x), Quality (0.85x), Balanced (0.77x) and Performance (0.67x). Below native, the scene renders at the reduced resolution, EASU upscales it with edge-adaptive filtering, and RCAS applies contrast-adaptive sharpening. Lower scales trade some softness for fill-rate. Changing the setting rebuilds the framebuffers and reloads shaders live. Native bypasses the pipeline entirely and, since 0.3.0, also skips the LOD-bias sampler calls, so native output matches vanilla exactly.
+Optimum ships a zero-overhead-when-closed in-game profiler (introduced in v0.4.6). Open it from **Settings -> Optimum -> Open Profiler** or with `.optimum profiler` in chat to view a compact HUD overlay with a 240-frame sparkline, inspect GPU and CPU timing across all ten render stages, track GC allocations and lock contention, inspect chunk `MeshDataPool` usage, or export Perfetto traces (`trace.perfetto.json.gz`, `summary.json`, `report.md`) to `Logs/OptimumProfiler/`. See [[Profiler]] for the full guide.
 
-## Map
+## GUI Rendering (Skia GPU and Managed Cairo)
 
-**Map Page Cache.** Vanilla's `ChunkMapLayer` uploads and draws map terrain per map chunk. Optimum groups chunks into 8x8 pages (256x256 pixels), persists them as GZip-compressed RGBA under `ModData/optimum-map/{world-id}/` via a background coalescing writer, uploads them into a 128-layer `GL_TEXTURE_2D_ARRAY` with LRU eviction, and draws the whole visible set in one `DrawArraysInstanced` call against the `optimum-map` shader. Pages compress to BC7 Mode 6 (64KB instead of 256KB) when the GPU exposes `GL_ARB_texture_compression_bptc`. 2x and 4x box-filtered LOD tiers serve zoomed-out views, and a squared-distance priority queue loads pages nearest the viewport first. Falls back to the vanilla per-component path when no pages are resident.
+Optimum replaces the hot GUI composition path with a managed `cairo-sharp.dll` wrapper supporting three selectable backends in **Settings -> Optimum -> GUI Render Backend**:
 
-**Map Terrain Pre-generation (opt-in).** With `MapPageCachePregen` set to `true` in `ModConfig/optimum.json`, unexplored chunks entering the viewport receive approximate biome colour derived from the world seed plus the climate, ocean and forest maps the client already receives, shaded by replaying GenTerra's terrain noise (9 octaves, freq 1/3267, persistence 0.9) over a 34x34 padded height grid for NW-illuminated slope brightness. Pregen pixels are desaturated 35% so they read as distinct from explored terrain, and real explored data always takes priority. Runs on the background map thread; zero main-thread cost. Default off.
+- **Skia GPU (`skia-gpu`, default):** hardware-accelerated GUI composition with automatic per-element fallback, a live OpenGL probe, and automatic downgrade to Skia CPU or Cairo if a driver fails.
+- **Skia CPU (`skia-cpu`):** Skia software rasterization fallback.
+- **Cairo (`cairo`):** legacy native libcairo rendering.
 
-## Frame Timing
+Key GUI improvements across 0.4.x include smooth linear minification on scaled UI textures (such as the main menu banner), Windows GDI font matching so custom body fonts resolve accurately, crisp transparent dialog text and stack-number anti-aliasing matching vanilla, cached GUI patterns that refresh on GUI scale changes, safe cross-thread surface handoff and exact managed-to-libcairo context migration, removal of periodic HUD and radar frame spikes under Skia GPU, and history compaction for surfaces that redraw in place (preventing progressive slowdown in mods like Frontier's Map while panning).
 
-**Precise Frame Pacing.** Vanilla uses `Thread.Sleep(1)` for frame limiting, which overshoots by 1-15ms depending on the OS timer resolution. Optimum replaces this with a three-stage loop: sleep while far from target, yield when close, spin for the final microseconds. Frame times become consistent and micro-stutter disappears. Togglable in settings.
+## Chunk Streaming, Meshing, and Visibility
 
-**Background FPS Limiter.** When the game window loses focus (alt-tab), Optimum caps the client at 30 FPS. The GPU and CPU drop to near-idle. Togglable in settings.
+- **Multi-Worker Chunk Tessellation:** chunk meshes build across multiple background worker threads (auto-sized from CPU core count, configurable via `MultiWorkerTesselation` and `TesselationWorkers`) with dynamic backlog pacing and nearby-first upload prioritization.
+- **Persistent Coherent SSBO Uploads:** terrain SSBO chunk uploads write directly into persistently mapped GPU buffers (`GL_ARB_buffer_storage`) when supported instead of stalling the driver with synchronous `GL.BufferSubData` calls, with automatic fallback on unsupported drivers.
+- **BFS Chunk Visibility Culling:** replaces vanilla's per-shell raycast visibility walk with a conservative breadth-first flood fill over the per-chunk face-connectivity graph (around 5x to 6.5x faster per walk with comparable visible chunk counts).
+- **SIMD Frustum Culling:** accelerates chunk mesh pool and model frustum tests with hardware SIMD vectors (AVX2 / ARM NEON).
+- **MeshPart Pool & Trimmed Mesh Copies:** recycles per-chunk `CustomMeshDataPart` buffers through per-worker pools with bounded main-thread reclamation (~88% less per-chunk finalize allocation), locks each neighbor chunk once instead of twice during border copying (`54 -> 27` locks per chunk), and copies chunk mesh custom data at its used size rather than full capacity.
+- **Zero-Alloc Chunk Lighting:** `ChunkIlluminator` light propagation and sunlight floods reuse pooled scratch buffers and packed coordinates instead of allocating per block update.
+- **Smart Chunk Culling:** scales the occlusion-culling engagement threshold with view distance instead of vanilla's fixed 100-chunk floor, so culling works at low view distances too.
+- **Smooth Chunk Exploration (Adaptive Radius, opt-in):** paces how fast the integrated server sends chunks while flying fast so the generation queue stays bounded, then restores full radius as the queue drains. Coordinates automatically with Komet's `JoinPacer` via `vsmod-interop/1` and KAPI 1.0.
+- **Optional Advanced Meshing & Draw Paths:** `IndirectDraw` (`glMultiDrawElementsIndirect` on OpenGL 4.3+), `FrontToBackChunkSort`, `ChunkFaceBucketCull`, and `GreedyMesh` (vectorized pre-scan and bit-packed slice merging) are available in `ModConfig/optimum.json` (off by default).
 
-## Rendering
+## World Generation, Loading, and Saves
 
-**Entity Shadow Distance Culling.** Shadows for entities beyond a configurable distance (default 80 blocks) stop drawing. Shadow maps are expensive per-entity, and shadows beyond this range are invisible to the player. The distance slider in settings controls the threshold.
+- **Faster Terrain Generation:** `GenTerra` octave reuse, layer merging, height bounds, and thread-local `ColumnNoise` buffers ship in runtime builds, cutting per-column terrain generation time by 20% to 41% vs. vanilla across release benchmarks with full support for tall custom worlds.
+- **Parallel SQLite Chunk Read Pool & Deserialization:** fans singleplayer chunk column `SELECT` queries across a read-only WAL SQLite connection pool (`ChunkReadPoolEnabled`, `ChunkReadPoolWorkers`) and deserializes chunk layers in parallel (`ChunkDeserializeParallel`).
+- **Budgeted Launch and Main-Thread Tasks:** drains multiple startup launch tasks per frame within `LaunchTaskBudgetMs` (default 12 ms) and budgets in-world `MainThreadTasks` (`MainThreadTaskBudgetMs`, default 4 ms, scaling up under deep backlogs) while keeping strict FIFO order.
+- **Faster Modded JSON Patching and Config Loading:** caches wildcard prefix matches, reuses UTF-8 serialization buffers, and removes per-match allocations in `ModJsonPatchLoader`, `RegistryObjectType.WildCardMatch` / `loadInherits`, and `TreeGenBranch` / `TreeGenTrunk` while keeping local variable slot layout compatible with mod transpilers such as InsanityLib.
+- **Faster Inventory & Crafting:** lazy inventory mesh tessellation and bounded background lookahead speed up world join and creative inventory opening; creative inventory search runs more than 2x faster than vanilla; 3x3 crafting grid deduplication checks recipes once per mouse drag step instead of once per slot while keeping mod hooks intact.
+- **Faster World Saves & DB Maintenance:** span-based codecs and pooled serialization slabs eliminate per-BlockEntity save allocations; `/db prune` and `/db backuppartial` run batched SQLite operations without full protobuf deserialization.
 
-**Shadow Far Vegetation Skip.** The far shadow cascade renders vegetation (BlendNoCull pass) into a shadow map that covers terrain at extreme range. At that distance, foliage shadows contribute nothing visible. Optimum skips vegetation in the far cascade. Togglable in settings.
+## Rendering, Shadows, and Upscaling
 
-**Dynamic Light Radius Scaling.** The held-item dynamic light (torch, lantern) uses a fixed 120-block radius in vanilla. Optimum scales it to 35-60 blocks based on your view distance setting. A 120-block light sphere on a 64-block view distance wastes GPU time illuminating chunks that do not exist on screen.
+- **FSR 1.0 Upscaling (EASU + RCAS):** renders the 3D world at Quality (0.85x), Balanced (0.77x), or Performance (0.67x) resolution, upscales with Edge-Adaptive Spatial Upsampling, and sharpens with configurable RCAS sharpness (0% to 100%, default 20%). Rebuilds framebuffers live without a restart. Native (1.0x) bypasses FSR completely and preserves vanilla's own sub-100% Resolution slider.
+- **Dynamic Render Scale (opt-in):** adjusts world resolution between quantized FSR tiers using non-blocking `GL_TIMESTAMP` queries to hold a target FPS (`DynamicRenderScale` in `optimum.json`, default off).
+- **Far Shadow Map Reuse:** skips rebuilding distant shadow cascades when the sun and nearby scene have not changed, invalidating only on real scene changes and standing down when flying across new terrain or when shadow mods conflict.
+- **Entity Shadow Distance Culling & Far Vegetation Skip:** skips entity shadows past a configurable distance (default 80 blocks) and omits vegetation (`BlendNoCull`) from the far shadow cascade.
+- **Lighter Post-Processing & SSAO:** reconstructs SSAO positions from depth (`SsaoDepthPosition`), trims redundant bloom and ambient occlusion blur lookups, and offers an opt-in 100-sample cap for god-rays (`Cap God-Rays Samples`, default off; vanilla uses 180).
+- **Chiseled Block LOD & Shadow LOD:** uses the engine's native LOD system to render distant chiseled blocks (past 64 blocks by default) as simplified solid geometry in both the main pass and shadow depth pass, cutting distant chiseled vertex counts up to 83x in heavy microblock builds while respecting `canChisel = false` blocks such as VS Roofing.
+- **Dynamic Light Radius Scaling & Scan Reuse:** scales held-item light search radius with view distance (35 to 60 blocks instead of vanilla's fixed 120) and reuses the previous frame's dynamic light scan while standing still (refreshing on movement or at most every 15 frames).
+- **Entity Render Pre-Cull, Light Batching, and Shader State Cache:** skips out-of-range entities before matrix setup, resolves visible entity chunk light samples in one batched pass per chunk segment with zero allocation, shares `viewMatrix` / `waterWaveCounter` uniforms and animation UBO lookups across compatible entity draws, and reuses `entity.IsRendered` for name-tag frustum checks.
+- **Base & Item Rendering Cuts:** settled open doors, gates, trapdoors, and cabinet doors bake into static chunk meshes with zero animated draw calls (`BakeOpenDoors`); cold empty firepits pause idle client renderers and server ticks (`FirepitIdleRenderer`, `FirepitIdleServerTick`) while keeping crucibles and modded cookware visible; `ItemRenderInfo` reuses a per-render-thread scratch object in GUI slots; watering cans, sign posts, querns, potted plants, and rope/cloth renderers share meshes and avoid per-frame allocations.
+- **Trader / Villager Re-Tessellation Stutter Controls:** `EntityTesselationFrameBudget` (default 2 per frame) spreads dressed-NPC re-tessellations across frames, with optional `EntityOutfitShapeCache`, `EntityOutfitAnimatorCache`, and `EntityOutfitTexturePrewarm` in `ModConfig/optimum.json`.
 
-**Chiseled Block LOD.** Chiseled blocks carry full vertex meshes (up to 15,000 vertices per block for complex sculptures). Optimum uses the engine's native lodLevel system to render distant chiseled blocks as simplified geometry. Near blocks render at full detail. Far blocks drop to a solid cube. 83x vertex reduction for distant chiseled chunks in builds with heavy microblock use. Togglable in settings.
+## World Map
 
-**Entity Render Distance Pre-Cull.** Before computing the model matrix, shader uniforms, and UBO joint copy for an entity, Optimum checks squared distance against view distance. Entities beyond range skip the render call entirely. At 200 loaded entities, this saves 6-15 microseconds per frame in the opaque render pass.
+- **Map Page Cache:** groups map chunks into 8x8 pages (256x256 pixels), persists them on disk under `ModData/optimum-map/{world-id}/` with background reads and writes so map I/O never stalls the main thread, coalesces dirty tile uploads into a 128-layer `GL_TEXTURE_2D_ARRAY`, and draws the visible map in one instanced call. Compresses pages to BC7 Mode 6 (64 KB vs. 256 KB) when the GPU exposes `GL_ARB_texture_compression_bptc`, and eliminates the once-per-second stutter when mods recreate many map icons.
+- **Map Terrain Pre-Generation (opt-in):** setting `MapPageCachePregen` to `true` fills unexplored chunks in the viewport with desaturated approximate terrain shaded from climate/ocean/forest maps and `GenTerra` noise on the background map thread. Real explored terrain always takes priority.
 
-**Entity Light Batch.** Vanilla resolves chunk light levels per entity, per frame, acquiring a lock and allocating each time. Optimum collects sample coordinates from all visible entity renderers after each frame, groups them by chunk, and resolves them in a single batched pass under one lock acquisition per chunk segment. Zero per-frame allocation. 42-67% CPU reduction for the light lookup path at 32-512 entities.
+## Frame Timing, Gameplay Systems, and Audio
 
-**Shader State Cache.** Vanilla uploads `viewMatrix` and `waterWaveCounter` to the GPU and resolves the Animation UBO for every entity, every frame. Optimum uploads once per render pass and exposes the cached state through client API. Each renderer reads the cache when shader and pass match. 83% reduction in uniform upload and UBO lookup cost at 32+ entities.
+- **Precise Frame Pacing:** replaces vanilla's coarse `Thread.Sleep(1)` limiter with a three-stage sleep/yield/spin loop (gating the spin tail to CPUs with more than 5 cores and using `timeBeginPeriod(1)` on Windows).
+- **Background FPS Limiter:** caps the client to 30 FPS when unfocused, with a 300 ms focus debounce so loading screens and quick alt-tabs do not false-trigger it.
+- **Lighter Gameplay & Server Simulation:** slices random block ticks across 8 sub-passes (`RandomTickSlice`) to flatten tick spikes; ships runtime optimizations for animal AI (`AiTaskManager`, phased `AiTaskSeekFoodAndEat`), pooled `EntityPartitioning`, `BlockEntityBarrel` recipe caching, `PathfindingAsync` main-thread batching, `BlockAnvil` and `BlockShelf` interaction caches, `Handbook` lookup caches and `GuiElementFlatList` viewport culling, repulsion distance gating (default 64 blocks), distance-first animation checks, and animated block LOD with a 256-animator frame budget.
+- **Weather & Particles:** caches wind lookups for 4 frames, caches rain heightmaps and pools rain-distance searches, caps classic cloud view distance at 512 blocks, and skips particle emitters beyond 48 blocks.
+- **Audio & Memory:** identical sound effects share a single OpenAL buffer instead of duplicating decoded audio in RAM, finished music tracks free their decoded buffers promptly, ambient sound updates skip while stationary, flight sound skips sub-1% volume deltas, and OpenAL sources and buffers clean up properly on exit.
 
-**Smart Chunk Culling.** Vanilla only enables occlusion culling once 100+ chunks are loaded, so it never helps at low view distances. Optimum scales that threshold with your view distance instead. No visual difference. Togglable in settings.
+## Memory, GC, and Runtime Polish
 
-**Dynamic Light Scan Reuse.** Every frame, vanilla scans nearby entities for dynamic light sources (held torches, glowing creatures). While the player stands still, Optimum reuses the previous frame's scan; it refreshes as soon as the player moves, and at most every 15 frames, so a new light still appears within a quarter of a second. Togglable in settings.
-
-**Trader/Villager Re-tesselation Stutter Fix (opt-in).** Dressed NPCs re-tesselating their shape and gear (a caravan arriving, entering a village) could cost 50-230ms in a single frame. Three settings target this, configurable only via `ModConfig/optimum.json` (no in-game toggle yet), all default OFF pending broader testing:
-- `EntityTesselationFrameBudget` caps how many dressed-entity re-tesselations run per frame, spreading the rest across following frames instead of front-loading them all at once.
-- `EntityOutfitShapeCache` reuses the fully assembled gear shape and resolved textures for an outfit combination already built once, instead of re-parsing every gear piece's shape JSON and re-walking the step-parenting element tree per entity.
-- `EntityOutfitAnimatorCache` reuses the built animator (pose graph) for entities sharing the same outfit combination instead of rebuilding it from scratch on every re-tesselation - the largest remaining cost in this path, mirroring vanilla's own `AnimationCache` but keyed to also include the outfit (vanilla's cache key can't tell outfits apart).
-- `EntityOutfitTexturePrewarm` inserts every outfit variant's textures into the atlas once during the loading screen instead of on first encounter mid-gameplay, where a texture atlas cache miss can cost 100ms+ in a single frame.
-
-Together, measured via `.optimum stutterwatch`, these reduced per-call cost from 58-230ms down to 7-9ms in real gameplay testing.
-
-**Name-Tag Frustum Reuse.** Vanilla runs a frustum visibility check per HUD element per entity (name tag, health bar, debug info). Optimum reuses the `entity.IsRendered` flag set during the render pass instead of recomputing SphereInFrustum per entity per frame.
-
-**Water Foam Grid Reduction.** Foam edge detection on water and lava surfaces uses a depth comparison grid. Vanilla samples a 5x5 area (25 depth reads per water fragment). Optimum shrinks this to 3x3 (9 reads). The foam edge is slightly sharper but visually indistinguishable in motion. In scenes with significant water coverage (ocean biomes, rivers), this saves millions of texture reads per frame.
-
-## Chunk Streaming
-
-**Adaptive Chunk Inflow Radius.** Optimum samples the integrated server's pending chunk-column queue and uses a smoothed queue depth with high and low thresholds to reduce the effective radius under pressure, then restore it as the queue drains. The controller never changes the saved maximum radius. When Komet reports that its adaptive chunk-inflow feature is active, Optimum yields this controller through the `vsmod-interop/1` protocol. The `AdaptiveRadius`, `AdaptiveRadiusFloor`, `AdaptiveRadiusHighThreshold`, and `AdaptiveRadiusLowThreshold` settings are in `ModConfig/optimum.json`.
-
-## Entity and Physics
-
-**Repulsion Distance Gate.** Client-side entity repulsion physics (the force that prevents entities from overlapping) skips entities beyond a configurable range (default 64 blocks). Repulsion at that distance has zero visual impact because the entities are too small to see overlap. The distance slider in settings controls the threshold. Togglable.
-
-**Animation Check Reorder.** Vanilla tests frustum visibility before testing distance for entity animation updates. Frustum intersection is more expensive than a distance squared comparison. Optimum reverses the order: test distance first, skip the frustum check if the entity is already too far. The result is identical (same entities get animated), the cost is lower.
-
-## Audio and Weather
-
-**Weather Wind Throttle.** Wind calculations (used for grass/leaf sway, particle drift, ambient audio panning) run every frame in vanilla. Optimum caches the result and reuses it for 4 frames. Wind changes slowly enough that a 66ms stale value is imperceptible. Togglable in settings.
-
-**Particle Distance Gate.** Particle emitters beyond 48 blocks stop spawning. At that range, individual particles are sub-pixel and invisible. Reduces CPU and GPU load in chunk-dense areas with many forges, campfires, and torches. Togglable in settings.
-
-**Ambient Sound Position Gate.** When the player stands still, ambient sound source positions do not change. Vanilla recalculates them every frame regardless. Optimum skips the update when the player position delta is zero.
-
-**Fly Sound Volume Deduplication.** The flight/glide sound adjusts volume based on velocity. Vanilla pushes a new volume value to the audio engine every frame. Optimum skips the update when the delta is below 1%. The audio engine cannot reproduce sub-1% volume differences through speakers.
-
-## Memory and GC
-
-**BlockPos Reuse in Particle Ticks.** Ticking blocks spawn particles in a loop. Vanilla allocates a new BlockPos struct per particle per tick. Optimum reuses a single BlockPos instance across the loop, zeroing GC pressure from this path.
-
-**Lock Contention Reduction.** Ten high-contention locks in the render path (`Monitor.Enter`/`Exit` pairs on shared chunk, entity, and mesh data) now use `System.Threading.Lock` (the .NET 9+ lightweight lock). The new lock skips kernel transitions under low contention and reduces spin counts. Measurable on machines with 8+ threads where render and mesh-build threads compete for the same chunk segment locks.
-
-**Mat4f.Multiply Inlining.** Thirteen hot 4x4 matrix methods (Multiply, Translate, Scale, Rotate, etc.) carry `[MethodImpl(AggressiveInlining)]`. These methods run 50,000+ times per frame during entity rendering and mesh transforms. The inlining hint eliminates call/ret overhead and enables the JIT to fold the multiplication into the caller.
+- **Lower RAM Footprint:** keeps .NET 10 dynamic heap sizing tuned for 8 GB systems, pools repeated 3D shape strings, compresses `ServerAssets` once (`CompactServerAssets`), skips JSON `LineInfo` annotations in Aggressive RAM mode (`IgnoreJsonLineInfo`), reuses common `NatFloat` packets (`ReuseCommonNatFloat`), reclaims finalized OpenGL resources on a bounded queue (`GlFinalizerReclaim`), and replaces ten high-contention render locks with .NET `System.Threading.Lock`.
+- **Hot-Path Hygiene:** adds `[MethodImpl(AggressiveInlining)]` to thirteen `Mat4f` operations, reuses `BlockPos` across particle ticks, uses case-insensitive animation dictionary lookups, and automatically migrates legacy `clientsettings.json` files to `allowSSBOs: true` on OpenGL 4.3+ hardware (excluding macOS and Intel Arc).
+- **Native UserFeedback Integration:** exposes a **Send Optimum Feedback** button in the Optimum settings tab when the `UserFeedback` mod is enabled and attaches sanitized, path-free Optimum config and diagnostic state to reports.
 
 ## Shader Optimizations
 
-Optimum ships modified GLSL shaders in `assets/game/shaders/`. These replace the vanilla shaders at deploy time. They produce identical visual output to vanilla (or output within rounding error) and have no runtime toggle.
+Optimum overlays modified GLSL shaders into `assets/game/shaders/` inside its own install folder (never modifying vanilla):
 
-- `godrays.fsh`: sample count capped by quality level
-- `chunkshadowmap.fsh`: alpha discard threshold raised from 0.02 to 0.15
-- `cloudvolumetric.fsh`: march steps capped at 100 (vanilla: 200)
-- `chunkliquid.fsh`: 3x3 foam grid (vanilla: 5x5)
+- `chunkshadowmap.fsh`: raises alpha discard threshold from 0.02 to 0.15.
+- `cloudvolumetric.fsh`: caps volumetric cloud march steps at 100 (vanilla: 200).
+- `chunkliquid.fsh`: uses a 3x3 water/lava foam depth grid instead of 5x5 (9 reads vs. 25).
+- `godrays.fsh`: supports the opt-in 100-sample cap (`GodRaysSampleCap`, default off so vanilla's 180-sample output is preserved unless enabled).
+- `ssao.fsh` and G-buffer fragment shaders: support depth-based position reconstruction (`SsaoDepthPosition`).
+- `fsr-easu.*`, `fsr-rcas.*`, `final.fsh`, `optimum-map.*`: power FSR 1.0 upscaling and the instanced Map Page Cache.
 
-Version 0.2.4 shipped SSAO and bloom blur shaders (`bilateralblur`, `blur`) that darkened the scene. Version 0.2.5 removed them.
+## Selected Bugfixes
 
-## Bugfixes
-
-**#9710: Mouse Wheel at Low Sensitivity.** Vanilla casts the high-precision wheel delta to int before applying sensitivity. At sensitivity values below 1.0, the int truncation creates dead zones where scrolling does nothing. Optimum keeps the float precision through the full calculation chain.
-
-**Background FPS Focus Debounce.** The background FPS limiter fired during world load when the window flickered focus state. Optimum adds a 300ms debounce before clamping to the background cap, preventing false triggers during loading screens and rapid alt-tab sequences.
-
-**Frame Pacing Timer Resolution.** The spin-loop tail used unconditional busy-spin on all hardware. On machines with 5 or fewer cores, this starved other threads. Optimum gates the spin tail behind `Environment.ProcessorCount > 5` and calls `timeBeginPeriod(1)` on Windows for 1ms sleep resolution.
-
-**VS Roofing LOD Fix.** Roof blocks from VS Roofing 1.6.3 use `BlockEntityMicroBlock` but set `canChisel = false`. The chisel LOD gate checked `canChisel` with a default of true, replacing roof meshes with cubes. Optimum reads the attribute and skips LOD substitution when false.
-
-**Linux Font Rendering.** Optimum recompiled `cairo-sharp.dll` from source, producing different codegen than Anego's build. Glyph shapes (the "pointy g" report) differed on Linux. Optimum now ships vanilla's pristine `cairo-sharp.dll` and `.pdb` without modification.
-
-**SVG Asset Reload.** Mods that hold `IAsset` references from `GetMany(loadAsset: false)` and draw them after `OnAllAssetsLoadedAndClientJoined` unloads the textures category (waypoint icon packs drawing `wp*` CustomIcons) crash with `ArgumentNullException` in vanilla. Optimum reloads the asset from its Origin before the throw path, keeping icons drawing at the cost of a few KB per SVG. If the reload fails, the vanilla throw still fires.
-
-**Chiseled Block Shadow LOD.** The distant full-cube chisel proxy was reaching the shadow depth map at any range, so chiseled blocks cast full-block shadows even right next to the camera, and the frustum bridge returned one visibility answer for both chisel LOD levels, which drew both meshes at once up close and neither past the threshold. Fixed in 0.3.0 with a dedicated shadow-pass hook and per-LOD branching.
-
-**#9718: Crucible Black Above 900°C.** `CrucibleInFirepitRenderer` added incandescence colour into `RgbaLightIn`, saturating the light vector past 1.0, which some Nvidia drivers render as black. Glow now goes through the dedicated `RgbaGlowIn` uniform, matching the forge renderer.
-
-**Prospecting Pick Node Search Silently Failing.** Node Search Mode never printed "no ore nearby" or any quantity result (Density Search Mode still worked). Two fields added for the node-search optimization had no initializer run under the runtime patcher, so the first lookup threw before any chat message could be sent. Fixed by lazily initializing on first use.
-
-**Animation Lookup Allocation.** Every animated entity's animation-state lookup lowercased its animation code on every call instead of using a case-insensitive dictionary comparer - a string allocation per lookup, per entity, per frame. Fixed at the API level.
-
-**Creative Search Cache Crash Containment.** The creative inventory search caches results in a dictionary keyed by search string. A mod that registers a collectible with a null code causes a `NullReferenceException` during cache population, which vanilla propagates to the render thread and crashes the client. Optimum wraps the cache build in a try-catch, logs the offending mod's assembly name, and falls back to an empty result set. The search returns no matches for that query instead of killing the session.
+- **Main-Thread Atlas Mipmaps:** keeps texture atlas mipmap generation on the main OpenGL thread, preventing Windows crashes and missing/blurry mipmaps when vanilla's "Faster startup" option is enabled.
+- **Cold Firepit Crucibles & Modded Cookware (v0.4.8):** keeps crucibles and modded cookware visible on cold firepits instead of hiding them below 50 C.
+- **Hot Crucible Glow Curve (v0.4.5):** routes crucible incandescence through `RgbaGlowIn` on the vanilla heat curve so hot crucibles do not turn black on Nvidia drivers or flat bright yellow too early.
+- **InsanityLib & Mod Transpiler Compatibility (v0.4.8):** keeps `ModJsonPatchLoader.ApplyPatches` local variable slots aligned with vanilla so mods like InsanityLib load alongside fast JSON patching.
+- **Broken Handbook Page Isolation (v0.4.7):** skips a single failing handbook page instead of losing the entire handbook.
+- **Modded Item Icons & Shader Slot Limit (v0.4.5):** fixes missing/black item icons on heavily modded servers and raises the shader slot limit for mods like Doden's Landscapes.
+- **Extra-Dimension Occlusion Culling (v0.4.5):** fixes invisible chunks in extra dimensions when occlusion culling is enabled.
+- **Loading-Screen Resize & Safe Signal Exit (v0.4.6):** prevents crashes when resizing the window during startup and routes external close signals to the main thread so singleplayer worlds finish saving before exit.
+- **Mouse Wheel at Low Sensitivity (#9710):** preserves floating-point scroll deltas instead of truncating to `int`.
+- **Creative Search Cache & SVG Reload Containment:** prevents a null collectible code from crashing the creative search render thread, and reloads unloaded SVG texture assets so waypoint icon packs stay intact.
+- **Prospecting Pick Node Search:** lazily initializes injected fields so Node Search Mode reports ore counts and "no ore nearby" properly.
