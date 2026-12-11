@@ -38,7 +38,7 @@ If you installed Optimum as an in-place overlay (via RiftLauncher or `optimum pa
 
 ## How do I profile lag or stutter and report performance issues?
 
-Open **Settings -> Optimum -> Open Profiler** in-game, or type `.optimum profiler` in chat. You can toggle the live HUD (`.optimum profiler hud`), inspect per-stage GPU/CPU times and GC allocations, or record a 10-second Perfetto bundle (`.optimum profiler record 10`) written to `Logs/OptimumProfiler/`. Attach `report.md` (and `trace.perfetto.json.gz` or `summary.json` if helpful) to your GitHub issue. If you have the `UserFeedback` mod installed, you can also use **Send Optimum Feedback** in the Optimum settings tab. See [[Profiler]].
+Open **Settings -> Optimum -> Open Profiler** in-game, or type `.optimum profiler` in chat. You can toggle the live HUD (`.optimum profiler hud`), inspect per-stage GPU/CPU times and GC allocations, or record a Perfetto bundle written to `Logs/OptimumProfiler/`. For a bug report, close the profiler window first, stand where the FPS is worst, and type `.optimum profiler record 15`. Attach `report.md`, `summary.json`, and `trace.perfetto.json.gz` plus your `Logs` folder in a zip to your GitHub issue. The full steps are in [Profiler](Profiler#recording-a-capture-for-a-bug-report). If you have the `UserFeedback` mod installed, you can also use **Send Optimum Feedback** in the Optimum settings tab.
 
 ## What GUI Render Backend should I use?
 

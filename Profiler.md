@@ -17,6 +17,19 @@ You can open the profiler window from the in-game settings menu at **Settings ->
 | `.optimum profiler glcounters` | Toggle hardware OpenGL `PrimitivesGenerated` and `SamplesPassed` (overdraw) counters |
 | `.optimum profiler off` or `.optimum profiler stop` | Close the UI and HUD, stop any active recording, and release all profiler resources |
 
+## Recording a Capture for a Bug Report
+
+Use the chat command with the profiler window closed. The window redraws while it is open, and that drawing time lands in the capture. This matters most when you are reporting low FPS or stutter.
+
+1. Load into the world where the FPS drops and stand in the spot where it is worst. If it depends on where you look (for example, facing a treeline), face that way.
+2. Close the profiler window and the HUD if either is open (`.optimum profiler off`).
+3. If you are comparing two versions, turn VSync off for the test. With VSync on, a frame that needs 17 ms waits for the next refresh and shows up as 33 ms, which hides how much slower one version is than the other.
+4. Type `.optimum profiler record 15` and keep playing normally for 15 seconds. If the drop happens while flying or exploring, do that during the recording.
+5. When it finishes, chat shows the folder the bundle was saved to (see [Perfetto Export Bundles](#perfetto-export-bundles)).
+6. Attach `report.md`, `summary.json`, and `trace.perfetto.json.gz` from that folder, plus your `Logs` folder in a zip.
+
+To compare versions, record the same spot, view direction, time of day, and weather on each version. The profiler ships with v0.4.6 and later, so v0.4.6 is the oldest version you can record on.
+
 For scripted runs and automated testing, set the `OPTIMUM_PROFILER_SMOKE` environment variable to a comma-separated list of actions (`hud`, `ui`, `glcounters`, `record`, or `record:<seconds>`). Mods and UI hooks can also push the client EventBus event `"optimum:profiler:open"`.
 
 ## Lightweight vs. Extended Instrumentation
@@ -62,7 +75,7 @@ Reports the active OpenGL renderer and version, chunk totals (loaded, empty, unp
 
 ### Record & Export
 
-Shows whether a timed recording is running, lists the three files written to each bundle, and displays the full path of the most recent export.
+Shows whether a timed recording is running, lists the three files written to each bundle, and displays the full path of the most recent export. Recordings started from the window include the window's own drawing time; for bug reports, follow [Recording a Capture for a Bug Report](#recording-a-capture-for-a-bug-report).
 
 ## Reading the Bottleneck Verdict
 
@@ -80,7 +93,7 @@ The profiler classifies the active window based on where the render thread spend
 
 ## Perfetto Export Bundles
 
-Clicking **Record 10s** or **Snapshot** (or running `.optimum profiler record` / `.optimum profiler snapshot`) captures the frame ring and world snapshot, then writes all files on a background worker thread so the game does not hitch. Bundles are saved under your Vintage Story data path at:
+Running `.optimum profiler record` or `.optimum profiler snapshot` (or clicking **Record 10s** or **Snapshot** in the window) captures the frame ring and world snapshot, then writes all files on a background worker thread so the game does not hitch. Bundles are saved under your Vintage Story data path at:
 
 ```text
 Logs/OptimumProfiler/<yyyyMMdd-HHmmss-fff>/
